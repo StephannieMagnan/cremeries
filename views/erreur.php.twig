@@ -1,0 +1,20 @@
+{#
+    Page d'erreur : accès refusé (403), page introuvable (404) ou erreur inattendue (500).
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Erreur{% endblock %}
+
+{% block contenu %}
+    <section class="empty-state">
+        <span class="empty-state__icon" aria-hidden="true">🍨</span>
+        <h1>{{ titre }}</h1>
+        <p>{{ message }}</p>
+
+        {% if detail is defined and detail is not null %}
+            <pre>{{ detail }}</pre>
+        {% endif %}
+
+        <a class="btn btn--primary" href="{{ base }}/">Retour à l'accueil</a>
+    </section>
+{% endblock %}

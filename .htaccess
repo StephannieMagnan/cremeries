@@ -1,0 +1,11 @@
+# Toutes les adresses qui ne correspondent pas à un vrai fichier
+# (CSS, JS, police, image) sont envoyées à index.php, qui choisit la route.
+RewriteEngine On
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+
+# Les dossiers internes ne doivent jamais être accessibles depuis le Web
+RedirectMatch 404 /(config|vendor|views|Models|Controllers|Providers|Routes)/
+RedirectMatch 404 \.sql$

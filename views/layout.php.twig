@@ -1,0 +1,67 @@
+{#
+    Gabarit commun à toutes les pages : en-tête, navigation, messages et pied de page.
+    Chaque vue remplit le bloc contenu..
+#}
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}{% endblock %} — {{ nom_site }}</title>
+    <link rel="stylesheet" href="{{ base }}/css/main.css">
+</head>
+<body data-base="{{ base }}">
+    {% set menu = menu|default('') %}
+
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="logo" href="{{ base }}/">La Tournée<span class="logo__tagline">des crèmeries du Canada</span></a>
+
+            {# Menu mobile sans JavaScript : s'ouvre avec l'ancre #menu (:target) #}
+            <nav class="main-nav" id="menu" aria-label="Navigation principale">
+                <a class="main-nav__toggle" href="#menu">☰ Menu</a>
+                <a class="main-nav__toggle main-nav__close" href="#">✕ Fermer</a>
+
+                <ul class="main-nav__list">
+                    <li><a class="main-nav__link" href="{{ base }}/" {% if menu == 'accueil' %}aria-current="page"{% endif %}>Accueil</a></li>
+
+                    {% if utilisateur %}
+                        <li><a class="main-nav__link" href="{{ base }}/shops/favorites" {% if menu == 'favorites' %}aria-current="page"{% endif %}>Mes favoris</a></li>
+                        {% if utilisateur.role == 'admin' %}
+                            <li><a class="main-nav__link" href="{{ base }}/shops/owned" {% if menu == 'owned' %}aria-current="page"{% endif %}>Mes crèmeries</a></li>
+                        {% endif %}
+                        <li><a class="main-nav__link" href="{{ base }}/account" {% if menu == 'account' %}aria-current="page"{% endif %}>Mon compte</a></li>
+                        <li>
+                            <form action="{{ base }}/logout" method="post">
+                                <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+                                <button class="main-nav__link btn-reset" type="submit">Déconnexion</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li><a class="main-nav__link" href="{{ base }}/login" {% if menu == 'login' %}aria-current="page"{% endif %}>Connexion</a></li>
+                        <li><a class="main-nav__link" href="{{ base }}/register" {% if menu == 'register' %}aria-current="page"{% endif %}>Créer un compte</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% for message in messages %}
+            <div class="alert alert--{{ message.type == 'succes' ? 'success' : 'error' }} u-mb-4" role="{{ message.type == 'succes' ? 'status' : 'alert' }}">
+                <p>{{ message.texte }}</p>
+            </div>
+        {% endfor %}
+
+        {% block contenu %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>© {{ annee }} Association des glaciers et des glacières du Canada — Projet Web 1 (582-32W-MA)</p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

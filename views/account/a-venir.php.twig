@@ -1,0 +1,19 @@
+{#
+    Page du compte dont le contenu sera développé dans un prochain sprint.
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+    <h1>{{ titre }}</h1>
+
+    <div class="account-layout">
+        {% include 'account/_menu.php.twig' %}
+
+        <div class="empty-state">
+            <span class="empty-state__icon" aria-hidden="true">🍦</span>
+            <p><strong>Cette section sera bientôt disponible.</strong></p>
+        </div>
+    </div>
+{% endblock %}

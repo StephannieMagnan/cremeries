@@ -1,0 +1,98 @@
+{#
+    Formulaire de création de compte client (POST /register).
+#}
+{% extends 'layout.php.twig' %}
+{% import 'partials/formulaire.php.twig' as champ %}
+
+{% block titre %}Créer un compte{% endblock %}
+
+{% block contenu %}
+    <div class="auth-layout">
+        <div class="panel">
+            <h1>Créer un compte</h1>
+            <p class="subtitle">Garde tes crèmeries préférées à portée de cuillère.</p>
+
+            {% if erreurs is not empty %}
+                <div class="alert alert--error u-mb-4" role="alert"><p>Le compte n'a pas été créé. Corrigez les champs indiqués.</p></div>
+            {% endif %}
+
+            <form class="form" action="{{ base }}/register" method="post" data-valider novalidate>
+                <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+
+                <div class="form__row">
+                    <div class="field{{ champ.classe(erreurs, 'first_name') }}">
+                        <label class="field__label" for="first_name">Prénom</label>
+                        <input class="field__input" id="first_name" name="first_name" autocomplete="given-name" required maxlength="50"
+                               value="{{ client.first_name|default('') }}"{{ champ.attributs(erreurs, 'first_name') }}>
+                        {{ champ.erreur(erreurs, 'first_name') }}
+                    </div>
+
+                    <div class="field{{ champ.classe(erreurs, 'last_name') }}">
+                        <label class="field__label" for="last_name">Nom</label>
+                        <input class="field__input" id="last_name" name="last_name" autocomplete="family-name" required maxlength="50"
+                               value="{{ client.last_name|default('') }}"{{ champ.attributs(erreurs, 'last_name') }}>
+                        {{ champ.erreur(erreurs, 'last_name') }}
+                    </div>
+                </div>
+
+                <div class="field{{ champ.classe(erreurs, 'email') }}">
+                    <label class="field__label" for="email">Courriel</label>
+                    <input class="field__input" type="email" id="email" name="email" autocomplete="email" required maxlength="255"
+                           value="{{ client.email|default('') }}"{{ champ.attributs(erreurs, 'email') }}>
+                    {{ champ.erreur(erreurs, 'email') }}
+                </div>
+
+                <div class="form__row">
+                    <div class="field{{ champ.classe(erreurs, 'birth_date') }}">
+                        <label class="field__label" for="birth_date">Date de naissance</label>
+                        <input class="field__input" type="date" id="birth_date" name="birth_date" required max="{{ aujourdhui }}"
+                               value="{{ client.birth_date|default('') }}"{{ champ.attributs(erreurs, 'birth_date') }}>
+                        {{ champ.erreur(erreurs, 'birth_date') }}
+                    </div>
+
+                    <div class="field{{ champ.classe(erreurs, 'phone') }}">
+                        <label class="field__label" for="phone">Téléphone</label>
+                        <input class="field__input" type="tel" id="phone" name="phone" autocomplete="tel" required placeholder="514 555-1234" maxlength="20"
+                               value="{{ client.phone|default('') }}"{{ champ.attributs(erreurs, 'phone') }}>
+                        {{ champ.erreur(erreurs, 'phone') }}
+                    </div>
+                </div>
+
+                <div class="field{{ champ.classe(erreurs, 'password') }}">
+                    <label class="field__label" for="password">Mot de passe</label>
+                    <div class="password-field">
+                        <input class="field__input" type="password" id="password" name="password" autocomplete="new-password" required
+                               minlength="8" maxlength="72" data-regles="regles-mdp" aria-describedby="regles-mdp{{ erreurs.password is defined ? ' erreur-password' }}"
+                               {%- if erreurs.password is defined %} aria-invalid="true"{% endif %}>
+                        <button class="password-field__toggle" type="button" aria-controls="password" aria-pressed="false" hidden>Afficher</button>
+                    </div>
+                    <ul class="password-rules" id="regles-mdp" aria-live="polite">
+                        {% for critere in criteres %}
+                            <li data-critere="{{ critere.cle }}">{{ critere.libelle }}</li>
+                        {% endfor %}
+                    </ul>
+                    {{ champ.erreur(erreurs, 'password') }}
+                </div>
+
+                <div class="field{{ champ.classe(erreurs, 'password_confirm') }}">
+                    <label class="field__label" for="password_confirm">Confirmer le mot de passe</label>
+                    <div class="password-field">
+                        <input class="field__input" type="password" id="password_confirm" name="password_confirm" autocomplete="new-password" required
+                               data-identique="password" data-message-identique="Les mots de passe ne correspondent pas."{{ champ.attributs(erreurs, 'password_confirm') }}>
+                        <button class="password-field__toggle" type="button" aria-controls="password_confirm" aria-pressed="false" hidden>Afficher</button>
+                    </div>
+                    {{ champ.erreur(erreurs, 'password_confirm') }}
+                </div>
+
+                <button class="btn btn--primary" type="submit">Créer mon compte</button>
+            </form>
+
+            <p class="caption u-mt-4">Déjà inscrite ou inscrit? <a href="{{ base }}/login">Connecte-toi</a></p>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/mot-de-passe.js" defer></script>
+    <script src="{{ base }}/js/validation.js" defer></script>
+{% endblock %}

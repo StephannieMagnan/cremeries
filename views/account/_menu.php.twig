@@ -1,0 +1,10 @@
+{#
+    Menu de l'espace client, partagé par les pages du compte.
+#}
+<nav class="account-nav panel panel--mint" aria-label="Mon compte">
+    <ul>
+        <li><a class="btn {{ onglet == 'profil' ? 'btn--primary' : 'btn--secondary' }}" href="{{ base }}/account" {% if onglet == 'profil' %}aria-current="page"{% endif %}>Mon profil</a></li>
+        <li><a class="btn {{ onglet == 'edit' ? 'btn--primary' : 'btn--secondary' }}" href="{{ base }}/account/edit" {% if onglet == 'edit' %}aria-current="page"{% endif %}>Modifier mon profil</a></li>
+        <li><a class="btn {{ onglet == 'orders' ? 'btn--primary' : 'btn--secondary' }}" href="{{ base }}/account/orders" {% if onglet == 'orders' %}aria-current="page"{% endif %}>Mes commandes</a></li>
+    </ul>
+</nav>

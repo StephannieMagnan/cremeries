@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Thème sombre — remplace les couleurs du thème clair
+   ========================================================================== */
+
+/* Thème sombre du système */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --color-bg: #1F1424;
+        --color-surface: #2C1E33;
+        --color-card-pink: #3D2338;
+        --color-card-mint: #1E3832;
+        --color-card-lemon: #3A3220;
+        --color-card-lavender: #2E2545;
+        --color-text: #FBEFF5;
+        --color-text-muted: #D9BFD0;
+        --color-border: #5E3F57;
+        --color-border-input: #B98AAB;
+        --color-primary: #FF7EB3;
+        --color-primary-hover: #FF9CC6;
+        --color-on-primary: #2A0E1E;
+        --color-accent: #5FE0C0;
+        --color-link: #FF9CC6;
+        --color-error: #FF8A80;
+        --color-error-bg: #4A1F22;
+        --color-success: #7FE0A3;
+        --color-success-bg: #1E3A2A;
+        --color-focus: #B79CFF;
+    }
+}
+
+/* Thème sombre choisi manuellement */
+:root[data-theme="dark"] {
+    --color-bg: #1F1424;
+    --color-surface: #2C1E33;
+    --color-card-pink: #3D2338;
+    --color-card-mint: #1E3832;
+    --color-card-lemon: #3A3220;
+    --color-card-lavender: #2E2545;
+    --color-text: #FBEFF5;
+    --color-text-muted: #D9BFD0;
+    --color-border: #5E3F57;
+    --color-border-input: #B98AAB;
+    --color-primary: #FF7EB3;
+    --color-primary-hover: #FF9CC6;
+    --color-on-primary: #2A0E1E;
+    --color-accent: #5FE0C0;
+    --color-link: #FF9CC6;
+    --color-error: #FF8A80;
+    --color-error-bg: #4A1F22;
+    --color-success: #7FE0A3;
+    --color-success-bg: #1E3A2A;
+    --color-focus: #B79CFF;
+}

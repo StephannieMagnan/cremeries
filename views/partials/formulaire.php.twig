@@ -1,0 +1,26 @@
+{#
+    Outils pour afficher les erreurs de validation dans les formulaires.
+    Utilisation :
+        {% import 'partials/formulaire.php.twig' as champ %}
+        <div class="field{{ champ.classe(erreurs, 'email') }}">
+            <input ... {{ champ.attributs(erreurs, 'email') }}>
+            {{ champ.erreur(erreurs, 'email') }}
+        </div>
+#}
+
+{# Message d'erreur sous un champ, s'il y en a un #}
+{% macro erreur(erreurs, nom) %}
+    {% if erreurs[nom] is defined %}
+        <span class="field__error" id="erreur-{{ nom }}">{{ erreurs[nom] }}</span>
+    {% endif %}
+{% endmacro %}
+
+{# Attributs d'accessibilité pour un champ en erreur #}
+{% macro attributs(erreurs, nom) %}
+    {%- if erreurs[nom] is defined %} aria-invalid="true" aria-describedby="erreur-{{ nom }}"{% endif -%}
+{% endmacro %}
+
+{# Classe ajoutée au bloc .field d'un champ en erreur #}
+{% macro classe(erreurs, nom) %}
+    {%- if erreurs[nom] is defined %} field--invalid{% endif -%}
+{% endmacro %}

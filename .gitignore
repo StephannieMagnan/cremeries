@@ -1,0 +1,9 @@
+# Fichier de configuration avec le vrai mot de passe : jamais publié
+config/config.php
+
+# Dépendances installées par Composer
+vendor/
+
+# Documents remis seulement sur Moodle
+*.docx
+~$*.docx

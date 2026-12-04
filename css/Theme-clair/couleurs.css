@@ -1,0 +1,31 @@
+/* ==========================================================================
+   Thème clair 
+   ========================================================================== */
+
+:root {
+    --color-bg: #FFF7F0;            
+    --color-surface: #FFFFFF;
+    --color-card-pink: #FFE3EE;     
+    --color-card-mint: #DDF6EE;     
+    --color-card-lemon: #FFF1C2;    
+    --color-card-lavender: #EEE6FF; 
+    --color-text: #3B1F35;          
+    --color-text-muted: #6E4E66;
+    --color-border: #F3BFD3;        
+    --color-border-input: #B0507A;  
+    --color-primary: #C2185B;       
+    --color-primary-hover: #A3134C;
+    --color-on-primary: #FFFFFF;
+    --color-accent: #0E7C66;        
+    --color-link: #B0174F;
+    --color-error: #B3261E;
+    --color-error-bg: #FDE7E7;
+    --color-success: #1E6B3C;
+    --color-success-bg: #E3F6EA;
+    --color-focus: #7A3FF2;        
+    --color-sprinkle-1: #FF7EB3;
+    --color-sprinkle-2: #5FD3B5;
+    --color-sprinkle-3: #FFD25A;
+    --color-sprinkle-4: #9C7BFF;
+    --shadow-card: 0 8px 0 -2px var(--color-border);
+}

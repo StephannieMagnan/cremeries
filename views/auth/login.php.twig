@@ -1,0 +1,45 @@
+{#
+    Formulaire de connexion (POST /login).
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Connexion{% endblock %}
+
+{% block contenu %}
+    <div class="auth-layout">
+        <div class="panel">
+            <h1>Bon retour!</h1>
+            <p class="subtitle">Connecte-toi pour retrouver tes favoris et tes commandes.</p>
+
+            {% if erreur is defined %}
+                <div class="alert alert--error u-mb-4" role="alert"><p>{{ erreur }}</p></div>
+            {% endif %}
+
+            <form class="form" action="{{ base }}/login" method="post" data-valider novalidate>
+                <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+
+                <div class="field">
+                    <label class="field__label" for="email">Courriel</label>
+                    <input class="field__input" type="email" id="email" name="email" autocomplete="email" required maxlength="255" value="{{ courriel }}">
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="password">Mot de passe</label>
+                    <div class="password-field">
+                        <input class="field__input" type="password" id="password" name="password" autocomplete="current-password" required>
+                        <button class="password-field__toggle" type="button" aria-controls="password" aria-pressed="false" hidden>Afficher</button>
+                    </div>
+                </div>
+
+                <button class="btn btn--primary" type="submit">Se connecter</button>
+            </form>
+
+            <p class="caption u-mt-4">Pas encore de compte? <a href="{{ base }}/register">Crée-en un</a></p>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/mot-de-passe.js" defer></script>
+    <script src="{{ base }}/js/validation.js" defer></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{#
+    Page dont le contenu sera développé prochainement.
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+    <h1>{{ titre }}</h1>
+
+    <div class="empty-state">
+        <span class="empty-state__icon" aria-hidden="true">🍦</span>
+        <p><strong>Cette section sera bientôt disponible.</strong></p>
+    </div>
+{% endblock %}

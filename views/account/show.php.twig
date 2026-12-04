@@ -1,0 +1,49 @@
+{#
+    Profil du client connecté (GET /account).
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Mon profil{% endblock %}
+
+{% block contenu %}
+    <h1>Bonjour {{ client.first_name }}!</h1>
+
+    <div class="account-layout">
+        {% include 'account/_menu.php.twig' %}
+
+        <section class="panel" aria-labelledby="titre-infos">
+            <h2 id="titre-infos">Mes informations</h2>
+
+            <dl class="info-list">
+                <dt>Nom</dt>
+                <dd>{{ client.first_name }} {{ client.last_name }}</dd>
+
+                <dt>Courriel</dt>
+                <dd>{{ client.email }}</dd>
+
+                <dt>Téléphone</dt>
+                <dd>{{ client.phone ?: 'Non indiqué' }}</dd>
+
+                <dt>Adresse</dt>
+                <dd>
+                    {% if client.address or client.city %}
+                        <address>
+                            {{ client.address }}{% if client.address and client.city %}<br>{% endif %}
+                            {% if client.city %}{{ client.city }} ({{ client.province_code }}){% endif %} {{ client.postal_code }}
+                        </address>
+                    {% else %}
+                        Non indiquée
+                    {% endif %}
+                </dd>
+
+                <dt>Date de naissance</dt>
+                <dd>{{ client.birth_date ? client.birth_date|date('d/m/Y') : 'Non indiquée' }}</dd>
+
+                <dt>Membre depuis</dt>
+                <dd>{{ client.created_at|date('d/m/Y') }}</dd>
+            </dl>
+
+            <a class="btn btn--primary" href="{{ base }}/account/edit">Modifier mon profil</a>
+        </section>
+    </div>
+{% endblock %}

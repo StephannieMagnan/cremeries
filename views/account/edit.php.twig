@@ -1,0 +1,112 @@
+{#
+    Modification du profil du client connecté (POST /account/edit).
+#}
+{% extends 'layout.php.twig' %}
+{% import 'partials/formulaire.php.twig' as champ %}
+
+{% block titre %}Modifier mon profil{% endblock %}
+
+{% block contenu %}
+    <h1>Modifier mon profil</h1>
+
+    <div class="account-layout">
+        {% include 'account/_menu.php.twig' %}
+
+        <form class="form panel" action="{{ base }}/account/edit" method="post" data-valider novalidate>
+            <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+
+            {% if erreurs is not empty %}
+                <div class="alert alert--error" role="alert"><p>Le profil n'a pas été enregistré. Corrigez les champs indiqués.</p></div>
+            {% endif %}
+
+            <div class="form__row">
+                <div class="field{{ champ.classe(erreurs, 'first_name') }}">
+                    <label class="field__label" for="first_name">Prénom</label>
+                    <input class="field__input" id="first_name" name="first_name" autocomplete="given-name" required maxlength="50"
+                           value="{{ client.first_name }}"{{ champ.attributs(erreurs, 'first_name') }}>
+                    {{ champ.erreur(erreurs, 'first_name') }}
+                </div>
+
+                <div class="field{{ champ.classe(erreurs, 'last_name') }}">
+                    <label class="field__label" for="last_name">Nom</label>
+                    <input class="field__input" id="last_name" name="last_name" autocomplete="family-name" required maxlength="50"
+                           value="{{ client.last_name }}"{{ champ.attributs(erreurs, 'last_name') }}>
+                    {{ champ.erreur(erreurs, 'last_name') }}
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="email">Courriel</label>
+                <input class="field__input" type="email" id="email" value="{{ client.email }}" disabled aria-describedby="aide-courriel">
+                <span class="field__hint" id="aide-courriel">Le courriel sert à la connexion et ne peut pas être modifié ici.</span>
+            </div>
+
+            <div class="form__row">
+                <div class="field{{ champ.classe(erreurs, 'phone') }}">
+                    <label class="field__label" for="phone">Téléphone</label>
+                    <input class="field__input" type="tel" id="phone" name="phone" autocomplete="tel" required maxlength="20" placeholder="514 555-1234"
+                           value="{{ client.phone }}"{{ champ.attributs(erreurs, 'phone') }}>
+                    {{ champ.erreur(erreurs, 'phone') }}
+                </div>
+
+                <div class="field{{ champ.classe(erreurs, 'birth_date') }}">
+                    <label class="field__label" for="birth_date">Date de naissance</label>
+                    <input class="field__input" type="date" id="birth_date" name="birth_date" required max="{{ aujourdhui }}"
+                           value="{{ client.birth_date }}"{{ champ.attributs(erreurs, 'birth_date') }}>
+                    {{ champ.erreur(erreurs, 'birth_date') }}
+                </div>
+            </div>
+
+            <div class="field{{ champ.classe(erreurs, 'address') }}">
+                <label class="field__label" for="address">Adresse <span class="field__hint">(facultatif)</span></label>
+                <input class="field__input" id="address" name="address" autocomplete="street-address" maxlength="255"
+                       value="{{ client.address }}"{{ champ.attributs(erreurs, 'address') }}>
+                {{ champ.erreur(erreurs, 'address') }}
+            </div>
+
+            <div class="form__row">
+                <div class="field{{ champ.classe(erreurs, 'province_id') }}">
+                    <label class="field__label" for="province_id">Province</label>
+                    <select class="field__input" id="province_id" name="province_id" data-villes="city_id"{{ champ.attributs(erreurs, 'province_id') }}>
+                        <option value="">Choisir…</option>
+                        {% for province in provinces %}
+                            <option value="{{ province.id }}" {% if province.id == client.province_id|default(0) %}selected{% endif %}>{{ province.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {{ champ.erreur(erreurs, 'province_id') }}
+                </div>
+
+                <div class="field{{ champ.classe(erreurs, 'city_id') }}">
+                    <label class="field__label" for="city_id">Ville</label>
+                    <select class="field__input" id="city_id" name="city_id"{{ champ.attributs(erreurs, 'city_id') }}>
+                        <option value="">Choisir…</option>
+                        {% for ville in villes %}
+                            <option value="{{ ville.id }}" {% if ville.id == client.city_id|default(0) %}selected{% endif %}>{{ ville.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {{ champ.erreur(erreurs, 'city_id') }}
+                    {# Sans JavaScript : enregistrer une première fois pour charger les villes de la province choisie #}
+                    <noscript><span class="field__hint">Choisissez la province, enregistrez, puis choisissez la ville.</span></noscript>
+                </div>
+            </div>
+
+            <div class="field{{ champ.classe(erreurs, 'postal_code') }}">
+                <label class="field__label" for="postal_code">Code postal <span class="field__hint">(facultatif)</span></label>
+                <input class="field__input" id="postal_code" name="postal_code" autocomplete="postal-code" maxlength="7" placeholder="H1X 2Y3"
+                       pattern="[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d" data-message-pattern="Le code postal doit avoir le format A1A 1A1."
+                       value="{{ client.postal_code }}"{{ champ.attributs(erreurs, 'postal_code') }}>
+                {{ champ.erreur(erreurs, 'postal_code') }}
+            </div>
+
+            <div class="actions">
+                <button class="btn btn--primary" type="submit">Enregistrer</button>
+                <a class="btn btn--secondary" href="{{ base }}/account">Annuler</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/validation.js" defer></script>
+    <script src="{{ base }}/js/villes.js" defer></script>
+{% endblock %}
