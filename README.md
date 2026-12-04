@@ -3,8 +3,9 @@
 Application Web de l'Association des glaciers et des glacières du Canada.
 PHP orienté objet (MVC), Twig, MySQL (PDO), HTML, CSS et JavaScript vanilla.
 
-## Lient de github
+## Lien 
 https://github.com/StephannieMagnan/cremeries
+http://e2596350.webdevmaisonneuve.ca/cremeries/
 
 ## État : sprint 1 — utilisateurs, gestion client, login
 
