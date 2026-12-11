@@ -1,0 +1,13 @@
+{#
+    Note moyenne en étoiles.
+    Variables : note (moyenne sur 5, ou null), nombre (nombre d'avis)
+#}
+{% if nombre > 0 %}
+    {% set etoiles = note|round %}
+    <p class="rating" aria-label="Note de {{ note|number_format(1, ',') }} sur 5, {{ nombre }} avis">
+        <span class="rating__stars" aria-hidden="true">{% for i in 1..5 %}{{ i <= etoiles ? '★' : '☆' }}{% endfor %}</span>
+        {{ note|number_format(1, ',') }} ({{ nombre }} avis)
+    </p>
+{% else %}
+    <p class="rating">Aucun avis pour l'instant</p>
+{% endif %}
