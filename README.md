@@ -7,13 +7,22 @@ PHP orienté objet (MVC), Twig, MySQL (PDO), HTML, CSS et JavaScript vanilla.
 https://github.com/StephannieMagnan/cremeries
 http://e2596350.webdevmaisonneuve.ca/cremeries/
 
-## État : sprint 1 — utilisateurs, gestion client, login
+## Sprint 1 — utilisateurs, gestion client, login
 
 - Création de compte client : prénom, nom, courriel, date de naissance, téléphone et mot de passe, tous obligatoires (validation JS + PHP, critères en direct, `password_hash()`)
 - Connexion / déconnexion (`password_verify()`, `session_regenerate_id()`, jeton CSRF, déconnexion en POST)
 - Rôles (client, admin) et contrôle d'accès sur les routes privées (ex. : Mes crèmeries réservé à l'admin)
 - Navigation complète du site ; les pages des sprints suivants affichent « bientôt disponible »
 - Profil client : consultation et modification, villes selon la province (API, sans rechargement)
+
+## Sprint 2 — crèmeries, produits, commandes, accueil
+
+- Accueil : cartes des crèmeries (image, nom, adresse, ville, description, note), recherche par nom et par province, pagination (9 par page)
+- Fiche d'une crèmerie `/shops/{id}` : images, adresse, ville, province et avis (devis, section 6.1)
+- Mes crèmeries (administrateur) : ajouter, modifier, supprimer ses propres crèmeries; accès refusé (403) pour les crèmeries des autres, même par l'adresse
+- Formulaire de crèmerie : villes selon la province, images dynamiques (1 champ au départ, jusqu'à 3, aperçu, erreur de chargement), validation JS + PHP
+- Produits d'une crèmerie : ajouter, modifier, supprimer (un produit déjà commandé est conservé)
+- Commandes : modèles `Order` et `OrderItem`, total calculé par requête (pages au sprint 3)
 
 ## Structure
 
@@ -26,7 +35,7 @@ http://e2596350.webdevmaisonneuve.ca/cremeries/
 | `Providers/`   | Services : affichage Twig et JSON, session, authentification, validation, règles du mot de passe |
 | `config/`      | Configuration de la base de données (`config.php` n'est pas publié)        |
 | `css/main.css`           | Feuille principale : importe les thèmes et contient les styles communs |
-| `css/Theme-clair/`, `css/Theme-sombre/` | Couleurs de chaque thème                      |
+| `css/theme-clair/`, `css/theme-sombre/` | Couleurs de chaque thème                      |
 | `js/`, `fonts/`          | Scripts et polices (WOFF2)                                         |
 
 ## Installation
@@ -39,6 +48,8 @@ http://e2596350.webdevmaisonneuve.ca/cremeries/
    `php -S localhost:8000 serveur.php`
 5. Ouvrir `http://localhost:8000` dans le navigateur. Pour arrêter le serveur : `Ctrl + C`.
 
+Sur N0C, sélectionner la base dans phpMyAdmin et importer plutôt `cremeries_n0c.sql` (sans `DROP` / `CREATE` / `USE`), puis téléverser le projet avec le dossier `vendor/`.
+
 ## Comptes de démonstration
 
 | Rôle   | Courriel              | Mot de passe |
@@ -50,20 +61,31 @@ http://e2596350.webdevmaisonneuve.ca/cremeries/
 
 ## Routes
 
-| Méthode | Route            | Fonction                                   | Accès     |
-|---------|------------------|--------------------------------------------|-----------|
-| GET     | `/`              | Accueil                                    | Tous      |
-| GET     | `/register`      | Formulaire de création de compte           | Visiteur  |
-| POST    | `/register`      | Créer le compte client                     | Visiteur  |
-| GET     | `/login`         | Formulaire de connexion                    | Visiteur  |
-| POST    | `/login`         | Se connecter                               | Visiteur  |
-| POST    | `/logout`        | Se déconnecter                             | Connecté  |
-| GET     | `/account`       | Afficher le profil                         | Connecté  |
-| GET     | `/account/edit`  | Formulaire de modification du profil       | Connecté  |
-| POST    | `/account/edit`  | Enregistrer le profil                      | Connecté  |
-| GET     | `/account/orders`| Mes commandes (contenu au sprint 3)        | Connecté  |
-| GET     | `/shops/favorites` | Mes favoris (contenu au sprint 3)        | Connecté  |
-| GET     | `/shops/owned`   | Mes crèmeries (contenu au sprint 2)        | Admin     |
+| Méthode | Route                   | Fonction                                   | Accès        |
+|---------|-------------------------|--------------------------------------------|--------------|
+| GET     | `/`                     | Accueil : crèmeries, recherche, pagination | Tous         |
+| GET     | `/register`             | Formulaire de création de compte           | Visiteur     |
+| POST    | `/register`             | Créer le compte client                     | Visiteur     |
+| GET     | `/login`                | Formulaire de connexion                    | Visiteur     |
+| POST    | `/login`                | Se connecter                               | Visiteur     |
+| POST    | `/logout`               | Se déconnecter                             | Connecté     |
+| GET     | `/account`              | Afficher le profil                         | Connecté     |
+| GET     | `/account/edit`         | Formulaire de modification du profil       | Connecté     |
+| POST    | `/account/edit`         | Enregistrer le profil                      | Connecté     |
+| GET     | `/account/orders`       | Mes commandes (contenu au sprint 3)        | Connecté     |
+| GET     | `/shops/favorites`      | Mes favoris (contenu au sprint 3)          | Connecté     |
+| GET     | `/shops/{id}`           | Fiche d'une crèmerie                       | Tous         |
+| GET     | `/shops/owned`          | Mes crèmeries                              | Admin        |
+| GET     | `/shops/create`         | Formulaire d'ajout d'une crèmerie          | Admin        |
+| POST    | `/shops/create`         | Ajouter la crèmerie et ses images          | Admin        |
+| GET     | `/shops/{id}/edit`      | Formulaire de modification                 | Propriétaire |
+| POST    | `/shops/{id}/edit`      | Enregistrer la crèmerie et ses images      | Propriétaire |
+| POST    | `/shops/{id}/delete`    | Supprimer la crèmerie                      | Propriétaire |
+| GET     | `/shops/{id}/products`  | Produits de la crèmerie et ajout           | Propriétaire |
+| POST    | `/shops/{id}/products`  | Ajouter un produit                         | Propriétaire |
+| GET     | `/products/{id}/edit`   | Formulaire de modification d'un produit    | Propriétaire |
+| POST    | `/products/{id}/edit`   | Enregistrer le produit                     | Propriétaire |
+| POST    | `/products/{id}/delete` | Supprimer le produit                       | Propriétaire |
 
 ## API JSON
 
