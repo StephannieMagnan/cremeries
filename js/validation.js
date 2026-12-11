@@ -3,7 +3,7 @@
  *
  * S'applique aux formulaires qui ont l'attribut data-valider.
  * Utilise les règles déjà écrites dans le HTML (required, type="email",
- * minlength, maxlength, pattern, max) et l'attribut data-identique.
+ * minlength, maxlength, pattern, max) et data-identique.
  *
  * Les messages s'affichent sous le champ concerné. Le formulaire n'est
  * pas envoyé tant qu'il reste une erreur. Le serveur valide de nouveau
@@ -50,11 +50,25 @@
             }
         }
 
+        // Image qui n'a pas pu être chargée 
+        if (champ.dataset.erreurImage && valeur !== "") {
+            return champ.dataset.erreurImage;
+        }
+
         if (champ.validity.valueMissing || (champ.required && valeur === "")) {
             return "Le champ « " + nom + " » est obligatoire.";
         }
         if (champ.validity.typeMismatch && champ.type === "email") {
             return "Entrez une adresse valide, par exemple nom@domaine.ca.";
+        }
+        if (champ.validity.typeMismatch && champ.type === "url") {
+            return "Entrez une adresse complète, par exemple https://www.exemple.com/image.jpg.";
+        }
+        if (champ.validity.rangeUnderflow) {
+            return "Le champ « " + nom + " » doit être de " + champ.min + " ou plus.";
+        }
+        if (champ.validity.stepMismatch) {
+            return "Le champ « " + nom + " » doit avoir au plus deux décimales.";
         }
         if (champ.validity.tooShort) {
             return "Le champ « " + nom + " » doit contenir au moins " + champ.minLength + " caractères.";
@@ -121,25 +135,41 @@
         return message === "";
     }
 
-    formulaires.forEach(function (formulaire) {
-        const champs = formulaire.querySelectorAll("input:not([type=hidden]):not([disabled]), select, textarea");
+    /**
+     * Champs à valider, lus au moment de la vérification :
+     * les champs ajoutés par JavaScript sont inclus.
+     */
+    function champsDuFormulaire(formulaire) {
+        return formulaire.querySelectorAll("input:not([type=hidden]):not([disabled]), select, textarea");
+    }
 
-        champs.forEach(function (champ) {
-            // Vérification quand on quitte le champ
-            champ.addEventListener("blur", function () {
+    /**
+     * Vrai si l'élément est un champ à valider.
+     */
+    function estUnChamp(element) {
+        return element.matches("input:not([type=hidden]):not([disabled]), select, textarea");
+    }
+
+    formulaires.forEach(function (formulaire) {
+        // Vérification quand on quitte un champ (délégation : fonctionne aussi pour les champs ajoutés)
+        formulaire.addEventListener("focusout", function (evenement) {
+            if (estUnChamp(evenement.target)) {
+                validerChamp(evenement.target);
+            }
+        });
+
+        formulaire.addEventListener("input", function (evenement) {
+            const champ = evenement.target;
+
+            if (estUnChamp(champ) && champ.getAttribute("aria-invalid") === "true") {
                 validerChamp(champ);
-            });
-            champ.addEventListener("input", function () {
-                if (champ.getAttribute("aria-invalid") === "true") {
-                    validerChamp(champ);
-                }
-            });
+            }
         });
 
         formulaire.addEventListener("submit", function (evenement) {
             let premierInvalide = null;
 
-            champs.forEach(function (champ) {
+            champsDuFormulaire(formulaire).forEach(function (champ) {
                 if (!validerChamp(champ) && premierInvalide === null) {
                     premierInvalide = champ;
                 }

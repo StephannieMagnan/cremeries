@@ -25,9 +25,24 @@ Route::get('/account/edit', 'AccountController@edit');
 Route::post('/account/edit', 'AccountController@update');
 Route::get('/account/orders', 'AccountController@orders');
 
-// Pages à venir (onglets déjà présents dans la navigation)
+// Crèmeries : pages publiques
+Route::get('/shops/{id}', 'ShopController@show');
 Route::get('/shops/favorites', 'ShopController@favorites');
+
+// Crèmeries : gestion par le propriétaire (administrateur)
 Route::get('/shops/owned', 'ShopController@owned');
+Route::get('/shops/create', 'ShopController@create');
+Route::post('/shops/create', 'ShopController@store');
+Route::get('/shops/{id}/edit', 'ShopController@edit');
+Route::post('/shops/{id}/edit', 'ShopController@update');
+Route::post('/shops/{id}/delete', 'ShopController@delete');
+
+// Produits d'une crèmerie (propriétaire seulement)
+Route::get('/shops/{id}/products', 'ProductController@index');
+Route::post('/shops/{id}/products', 'ProductController@store');
+Route::get('/products/{id}/edit', 'ProductController@edit');
+Route::post('/products/{id}/edit', 'ProductController@update');
+Route::post('/products/{id}/delete', 'ProductController@delete');
 
 // API JSON
 Route::post('/api/cities', 'ApiController@cities');

@@ -1,0 +1,30 @@
+{#
+    Modification d'un produit (GET/POST /products/{id}/edit).
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Modifier un produit — {{ shop.name }}{% endblock %}
+
+{% block contenu %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a href="{{ base }}/shops/owned">Mes crèmeries</a></li>
+            <li><a href="{{ base }}/shops/{{ shop.id }}/products">Produits de {{ shop.name }}</a></li>
+            <li aria-current="page">Modifier</li>
+        </ol>
+    </nav>
+
+    <h1>Modifier un produit</h1>
+
+    <div class="panel form-narrow">
+        {% include 'products/_champs.php.twig' with {
+            action: '/products/' ~ produit.id ~ '/edit',
+            bouton: 'Enregistrer',
+            annuler: base ~ '/shops/' ~ shop.id ~ '/products'
+        } %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/validation.js" defer></script>
+{% endblock %}
