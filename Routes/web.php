@@ -24,10 +24,20 @@ Route::get('/account', 'AccountController@show');
 Route::get('/account/edit', 'AccountController@edit');
 Route::post('/account/edit', 'AccountController@update');
 Route::get('/account/orders', 'AccountController@orders');
+Route::get('/account/orders/{id}', 'AccountController@order');
 
 // Crèmeries : pages publiques
 Route::get('/shops/{id}', 'ShopController@show');
-Route::get('/shops/favorites', 'ShopController@favorites');
+
+// Favoris (formulaire sans JavaScript ; avec JavaScript)
+Route::get('/shops/favorites', 'FavoriteController@index');
+Route::post('/shops/{id}/favorite', 'FavoriteController@toggle');
+
+// Avis (formulaire sans JavaScript ; avec JavaScript)
+Route::post('/shops/{id}/reviews', 'ReviewController@store');
+
+// Commande à partir du menu de la fiche (client connecté, paiement simulé)
+Route::post('/shops/{id}/orders', 'OrderController@store');
 
 // Crèmeries : gestion par le propriétaire (administrateur)
 Route::get('/shops/owned', 'ShopController@owned');
@@ -44,6 +54,16 @@ Route::get('/products/{id}/edit', 'ProductController@edit');
 Route::post('/products/{id}/edit', 'ProductController@update');
 Route::post('/products/{id}/delete', 'ProductController@delete');
 
+// Gestion des comptes
+Route::get('/admin/users', 'AdminUserController@index');
+Route::get('/admin/users/create', 'AdminUserController@create');
+Route::post('/admin/users', 'AdminUserController@store');
+Route::post('/admin/users/{id}/role', 'AdminUserController@updateRole');
+Route::post('/admin/users/{id}/delete', 'AdminUserController@delete');
+
 // API JSON
+Route::get('/api/stores', 'ApiController@stores');
 Route::post('/api/cities', 'ApiController@cities');
 Route::post('/api/account/password/validate', 'ApiController@validatePassword');
+Route::post('/api/favorites', 'FavoriteController@updateApi');
+Route::post('/api/shops/{id}/reviews', 'ReviewController@storeApi');

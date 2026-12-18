@@ -237,11 +237,14 @@ CREATE TABLE order_items (
 --   client : karim@exemple.ca   / Client123!
 --   admin  : thomas@exemple.ca  / Admin123!
 --   clients : camille@, alex@, sofia@exemple.ca / Client123!
+--   clients (avis de démonstration) : lea@, olivier@, nadia@, samuel@exemple.ca / Client123!
+--   super administrateur (gestion des comptes) : admin@exemple.ca / Admin123!
 -- =====================================================================
 
 INSERT INTO roles (id, name) VALUES
     (1, 'client'),
-    (2, 'admin');
+    (2, 'admin'),
+    (3, 'superadmin');
 
 INSERT INTO order_statuses (id, name) VALUES
     (1, 'payée'),
@@ -297,53 +300,67 @@ INSERT INTO users (id, role_id, first_name, last_name, email, password_hash) VAL
     (4, 1, 'Camille', 'Tremblay', 'camille@exemple.ca', '$2y$10$Y0WpTk3TVm/0t1kATP/l8evOJ2nq.4.6KGPiWxAOMLWc2n4FMpD5u'),
     (5, 1, 'Alex', 'Nguyen', 'alex@exemple.ca', '$2y$10$Y0WpTk3TVm/0t1kATP/l8evOJ2nq.4.6KGPiWxAOMLWc2n4FMpD5u'),
     (6, 1, 'Sofia', 'Benali', 'sofia@exemple.ca', '$2y$10$Y0WpTk3TVm/0t1kATP/l8evOJ2nq.4.6KGPiWxAOMLWc2n4FMpD5u'),
-    (7, 2, 'Thomas', 'Roy', 'thomas@exemple.ca', '$2y$10$X3u8RwkspjJ1spGVTxAi1.SAw/F25U1o8.xOJsFu.rUxKC2.JMnnC');
+    (7, 2, 'Thomas', 'Roy', 'thomas@exemple.ca', '$2y$10$X3u8RwkspjJ1spGVTxAi1.SAw/F25U1o8.xOJsFu.rUxKC2.JMnnC'),
+    (8, 3, 'Admin', 'Principal', 'admin@exemple.ca', '$2y$10$X3u8RwkspjJ1spGVTxAi1.SAw/F25U1o8.xOJsFu.rUxKC2.JMnnC'),
+    -- Clients de démonstration supplémentaires : donnent des avis (pagination des avis sur la fiche)
+    (9, 1, 'Léa', 'Gagnon', 'lea@exemple.ca', '$2y$10$Y0WpTk3TVm/0t1kATP/l8evOJ2nq.4.6KGPiWxAOMLWc2n4FMpD5u'),
+    (10, 1, 'Olivier', 'Côté', 'olivier@exemple.ca', '$2y$10$Y0WpTk3TVm/0t1kATP/l8evOJ2nq.4.6KGPiWxAOMLWc2n4FMpD5u'),
+    (11, 1, 'Nadia', 'Morin', 'nadia@exemple.ca', '$2y$10$Y0WpTk3TVm/0t1kATP/l8evOJ2nq.4.6KGPiWxAOMLWc2n4FMpD5u'),
+    (12, 1, 'Samuel', 'Pelletier', 'samuel@exemple.ca', '$2y$10$Y0WpTk3TVm/0t1kATP/l8evOJ2nq.4.6KGPiWxAOMLWc2n4FMpD5u');
 
 INSERT INTO customer_profiles (user_id, city_id, phone, address, postal_code, birth_date) VALUES
     (2, 17, '111 111 1111', '45, rue Wellington Sud', 'J1H 5C7', '1998-03-14'),
     (3, 15, '222 222 2222', NULL, NULL, '1994-11-02'),
     (4, 15, '333 333 3333', NULL, NULL, '1996-05-04'),
     (5, 3, '444 444 4444', NULL, NULL, '1990-09-11'),
-    (6, 13, '555 555 5555', NULL, NULL, '2000-01-18');
+    (6, 13, '555 555 5555', NULL, NULL, '2000-01-18'),
+    (9, 15, '666 666 6666', NULL, NULL, '1997-06-22'),
+    (10, 15, '777 777 7777', NULL, NULL, '1992-12-05'),
+    (11, 17, '888 888 8888', NULL, NULL, '1999-04-30'),
+    (12, 15, '999 999 9999', NULL, NULL, '1995-08-09');
 
 -- Crèmeries reprises du projet d'équipe Cône (descriptions et adresses).
--- Codes postaux et coordonnées non fournis : à compléter au besoin (tri par proximité, sprint 3).
+-- Coordonnées approximatives (latitude, longitude) de chaque adresse : servent au tri par proximité.
 INSERT INTO shops (id, owner_id, city_id, name, description, address, postal_code, latitude, longitude, created_at) VALUES
-    (1, 7, 15, 'Les Givrés', 'Artisan glacier montréalais proposant des crèmes glacées, des sorbets et des options véganes dans plusieurs quartiers.', '2730, rue Masson', 'H1Y 1W5', NULL, NULL, '2026-04-01 10:00:00'),
-    (2, 1, 15, 'Crèmerie Meu Meu', 'Crèmerie de la rue Saint-Denis connue pour ses parfums de crème glacée et ses sorbets.', '4458, rue Saint-Denis', 'H2J 2L1', NULL, NULL, '2026-04-02 10:00:00'),
-    (3, 1, 15, 'Hoche Glacé', 'Bar laitier d''Hochelaga offrant de la crème glacée molle classique ou végane, des sorbets, des boissons rafraîchissantes et du café.', '2225, avenue Bennett', 'H1V 2T4', NULL, NULL, '2026-04-03 10:00:00'),
-    (4, 1, 15, 'Le Blueboy', 'Bar laitier du Plateau-Mont-Royal servant des créations glacées colorées, de la crème glacée molle et des garnitures variées.', '150, avenue du Mont-Royal Est', 'H2T 1P1', NULL, NULL, '2026-04-04 10:00:00'),
-    (5, 7, 3, 'Earnest Ice Cream', 'Glacier artisanal de Vancouver proposant des crèmes glacées en boules ou en pots ainsi que plusieurs parfums végétaliens sans produits laitiers.', '3992 Fraser Street', 'V5V 4E4', NULL, NULL, '2026-04-05 10:00:00'),
-    (6, 1, 1, 'Village Ice Cream', 'Boutique originale de Village Ice Cream, où les crèmes glacées sont préparées sur place chaque jour avec plusieurs parfums végétaliens.', '431 10 Avenue SE', 'T2G 0W3', NULL, NULL, '2026-04-06 10:00:00'),
-    (7, 1, 2, 'Kind Ice Cream', 'Glacier indépendant d''Edmonton préparant des crèmes glacées en petits lots, dont des sorbets et une gamme sans produits laitiers.', '9551 76 Avenue NW', 'T6C 0K1', NULL, NULL, '2026-04-07 10:00:00'),
-    (8, 1, 22, 'Dandy''s Artisan Ice Cream', 'Glacier artisanal de Regina préparant ses crèmes glacées en petits lots avec des garnitures maison et des options végétaliennes.', '4570 Albert Street', 'S4S 6B4', NULL, NULL, '2026-04-08 10:00:00'),
-    (9, 7, 7, 'Chaeban Ice Cream', 'Glacier familial de Winnipeg fabriquant ses crèmes glacées localement, avec une gamme végétalienne sans produits laitiers.', '390 Osborne Street', 'R3L 1Z9', NULL, NULL, '2026-04-09 10:00:00'),
-    (10, 1, 13, 'Moo Shu Ice Cream & Kitchen', 'Crèmerie d''Ottawa reconnue pour ses parfums originaux et changeants, ses cornets gaufrés maison et ses options végétaliennes.', '1130 Wellington Street West, local 1', 'K1Y 2Z3', NULL, NULL, '2026-04-11 10:00:00'),
-    (11, 1, 16, 'Tutto Gelato', 'Gelateria de tradition italienne établie à Québec, proposant du gelato artisanal, des sorbets aux fruits et des granités.', '716, rue Saint-Jean', 'G1R 1P9', NULL, NULL, '2026-04-12 10:00:00'),
-    (12, 7, 8, 'Lost & Found Ice Cream', 'Crèmerie de Moncton fabriquant ses glaces en petits lots et servant aussi de la crème glacée molle maison, avec plusieurs options alimentaires.', '108 St. George Street', 'E1C 1T8', NULL, NULL, '2026-04-13 10:00:00'),
-    (13, 1, 10, 'Dee Dee''s Ice Cream', 'Crèmerie locale établie à Halifax depuis 2010, proposant des crèmes glacées maison et des sorbets.', '5668 Nora Bernard Street', 'B3K 1B5', NULL, NULL, '2026-04-14 10:00:00');
+    (1, 7, 15, 'Les Givrés', 'Artisan glacier montréalais proposant des crèmes glacées, des sorbets et des options véganes dans plusieurs quartiers.', '2730, rue Masson', 'H1Y 1W5', 45.548000, -73.569000, '2026-04-01 10:00:00'),
+    (2, 1, 15, 'Crèmerie Meu Meu', 'Crèmerie de la rue Saint-Denis connue pour ses parfums de crème glacée et ses sorbets.', '4458, rue Saint-Denis', 'H2J 2L1', 45.526800, -73.584500, '2026-04-02 10:00:00'),
+    (3, 1, 15, 'Hoche Glacé', 'Bar laitier d''Hochelaga offrant de la crème glacée molle classique ou végane, des sorbets, des boissons rafraîchissantes et du café.', '2225, avenue Bennett', 'H1V 2T4', 45.549600, -73.541900, '2026-04-03 10:00:00'),
+    (4, 1, 15, 'Le Blueboy', 'Bar laitier du Plateau-Mont-Royal servant des créations glacées colorées, de la crème glacée molle et des garnitures variées.', '150, avenue du Mont-Royal Est', 'H2T 1P1', 45.521300, -73.584000, '2026-04-04 10:00:00'),
+    (5, 7, 3, 'Earnest Ice Cream', 'Glacier artisanal de Vancouver proposant des crèmes glacées en boules ou en pots ainsi que plusieurs parfums végétaliens sans produits laitiers.', '3992 Fraser Street', 'V5V 4E4', 49.249000, -123.090000, '2026-04-05 10:00:00'),
+    (6, 1, 1, 'Village Ice Cream', 'Boutique originale de Village Ice Cream, où les crèmes glacées sont préparées sur place chaque jour avec plusieurs parfums végétaliens.', '431 10 Avenue SE', 'T2G 0W3', 51.044100, -114.051000, '2026-04-06 10:00:00'),
+    (7, 1, 2, 'Kind Ice Cream', 'Glacier indépendant d''Edmonton préparant des crèmes glacées en petits lots, dont des sorbets et une gamme sans produits laitiers.', '9551 76 Avenue NW', 'T6C 0K1', 53.512400, -113.479000, '2026-04-07 10:00:00'),
+    (8, 1, 22, 'Dandy''s Artisan Ice Cream', 'Glacier artisanal de Regina préparant ses crèmes glacées en petits lots avec des garnitures maison et des options végétaliennes.', '4570 Albert Street', 'S4S 6B4', 50.406000, -104.617000, '2026-04-08 10:00:00'),
+    (9, 7, 7, 'Chaeban Ice Cream', 'Glacier familial de Winnipeg fabriquant ses crèmes glacées localement, avec une gamme végétalienne sans produits laitiers.', '390 Osborne Street', 'R3L 1Z9', 49.869500, -97.143500, '2026-04-09 10:00:00'),
+    (10, 1, 13, 'Moo Shu Ice Cream & Kitchen', 'Crèmerie d''Ottawa reconnue pour ses parfums originaux et changeants, ses cornets gaufrés maison et ses options végétaliennes.', '1130 Wellington Street West, local 1', 'K1Y 2Z3', 45.401000, -75.731000, '2026-04-11 10:00:00'),
+    (11, 1, 16, 'Tutto Gelato', 'Gelateria de tradition italienne établie à Québec, proposant du gelato artisanal, des sorbets aux fruits et des granités.', '716, rue Saint-Jean', 'G1R 1P9', 46.809000, -71.219000, '2026-04-12 10:00:00'),
+    (12, 7, 8, 'Lost & Found Ice Cream', 'Crèmerie de Moncton fabriquant ses glaces en petits lots et servant aussi de la crème glacée molle maison, avec plusieurs options alimentaires.', '108 St. George Street', 'E1C 1T8', 46.089000, -64.776000, '2026-04-13 10:00:00'),
+    (13, 1, 10, 'Dee Dee''s Ice Cream', 'Crèmerie locale établie à Halifax depuis 2010, proposant des crèmes glacées maison et des sorbets.', '5668 Nora Bernard Street', 'B3K 1B5', 44.659000, -63.600000, '2026-04-14 10:00:00');
 
--- Photos d'illustration (Unsplash), reprises du projet Cône
+-- Photos des crèmeries : fichiers du dossier images/cremeries (publiés avec le code)
 INSERT INTO shop_images (shop_id, image_url, position) VALUES
-    (1, 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=1200&q=80', 1),
-    (2, 'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=1200&q=80', 1),
-    (3, 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?auto=format&fit=crop&w=1200&q=80', 1),
-    (4, 'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=1200&q=80', 1),
-    (5, 'https://images.unsplash.com/photo-1567206563064-6f60f40a2b57?auto=format&fit=crop&w=1200&q=80', 1),
-    (6, 'https://images.unsplash.com/photo-1570197788417-0e82375c9371?auto=format&fit=crop&w=1200&q=80', 1),
-    (7, 'https://images.unsplash.com/photo-1576506295286-5cda18df43e7?auto=format&fit=crop&w=1200&q=80', 1),
-    (8, 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=80', 1),
-    (9, 'https://images.unsplash.com/photo-1560008581-09826d1de69e?auto=format&fit=crop&w=1200&q=80', 1),
-    (10, 'https://images.unsplash.com/photo-1560801619-01d71da0f70c?auto=format&fit=crop&w=1200&q=80', 1),
-    (11, 'https://images.unsplash.com/photo-1598268121084-c8f7126e0cef?auto=format&fit=crop&w=1200&q=80', 1),
-    (12, 'https://images.unsplash.com/photo-1559703248-dcaaec9fab78?auto=format&fit=crop&w=1200&q=80', 1),
-    (13, 'https://images.unsplash.com/photo-1516559828984-fb3b99548b21?auto=format&fit=crop&w=1200&q=80', 1),
-    (9, 'https://images.unsplash.com/photo-1633933358116-a27b902fad35?auto=format&fit=crop&w=1200&q=80', 2),
-    (10, 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80', 2),
-    (11, 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1200&q=80', 2),
-    (12, 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=1200&q=80', 2),
-    (13, 'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=1200&q=80', 2),
-    (13, 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=80', 3);
+    (1, 'images/cremeries/1-1.png', 1),
+    (2, 'images/cremeries/2-1.jpg', 1),
+    (3, 'images/cremeries/3-1.jpg', 1),
+    (4, 'images/cremeries/4-1.jpg', 1),
+    (4, 'images/cremeries/4-2.jpg', 2),
+    (4, 'images/cremeries/4-3.jpg', 3),
+    (5, 'images/cremeries/5-1.jpg', 1),
+    -- Village Ice Cream : illustration, en attendant une vraie photo
+    (6, 'images/cremeries/6-1.png', 1),
+    (7, 'images/cremeries/7-1.jpg', 1),
+    (8, 'images/cremeries/8-1.jpg', 1),
+    (9, 'images/cremeries/9-1.jpg', 1),
+    (9, 'images/cremeries/9-2.jpg', 2),
+    (10, 'images/cremeries/10-1.jpg', 1),
+    (10, 'images/cremeries/10-2.jpg', 2),
+    (10, 'images/cremeries/10-3.jpg', 3),
+    (11, 'images/cremeries/11-1.jpg', 1),
+    (11, 'images/cremeries/11-2.jpg', 2),
+    (12, 'images/cremeries/12-1.jpg', 1),
+    (12, 'images/cremeries/12-2.jpg', 2),
+    (13, 'images/cremeries/13-1.jpg', 1),
+    (13, 'images/cremeries/13-2.jpg', 2),
+    (13, 'images/cremeries/13-3.jpg', 3);
 
 INSERT INTO products (id, shop_id, name, price) VALUES
     (1, 11, 'Gelato pistache — 2 boules', 7.50),
@@ -371,7 +388,69 @@ INSERT INTO products (id, shop_id, name, price) VALUES
     (23, 12, 'Cornet 1 boule', 4.25),
     (24, 12, 'Coupe 2 boules', 6.50),
     (25, 13, 'Cornet 1 boule', 4.50),
-    (26, 13, 'Gâteau glacé (part)', 7.25);
+    (26, 13, 'Gâteau glacé (part)', 7.25),
+    (27, 1, 'Cornet 2 boules', 6.25),
+    (28, 1, 'Sorbet framboise — 1 boule', 4.50),
+    (29, 1, 'Lait frappé vanille', 6.95),
+    (30, 2, 'Molle trempée caramel', 4.95),
+    (31, 2, 'Sundae aux fraises', 6.75),
+    (32, 2, 'Barbotine bleue', 3.95),
+    (33, 3, 'Molle vanille', 3.95),
+    (34, 3, 'Café latte', 4.75),
+    (35, 3, 'Sundae brownie', 7.50),
+    (36, 4, 'Cornet 1 boule', 4.75),
+    (37, 4, 'Cornet 2 boules', 6.95),
+    (38, 4, 'Lait frappé biscuits', 7.25),
+    (39, 5, 'Cornet 2 boules', 7.50),
+    (40, 5, 'Pinte végétalienne à emporter', 12.00),
+    (41, 5, 'Flotteur à la racinette', 6.50),
+    (42, 6, 'Cornet 2 boules', 6.95),
+    (43, 6, 'Lait frappé chocolat', 7.50),
+    (44, 6, 'Sandwich à la crème glacée', 5.95),
+    (45, 7, 'Pinte sans produits laitiers', 11.50),
+    (46, 7, 'Sorbet citron — 1 boule', 4.50),
+    (47, 7, 'Cornet gaufré maison', 1.50),
+    (48, 8, 'Gelato 2 boules', 7.25),
+    (49, 8, 'Pinte artisanale à emporter', 12.50),
+    (50, 8, 'Sorbet végétalien — 1 boule', 4.95),
+    (51, 9, 'Cornet 2 boules', 6.75),
+    (52, 9, 'Sandwich à la crème glacée', 6.25),
+    (53, 9, 'Lait frappé au chai', 7.25),
+    (54, 10, 'Cornet gaufré maison', 1.75),
+    (55, 10, 'Pinte à emporter', 12.00),
+    (56, 10, 'Affogato', 6.50),
+    (57, 11, 'Gelato 1 boule', 4.95),
+    (58, 11, 'Granité citron', 4.25),
+    (59, 11, 'Affogato', 6.75),
+    (60, 12, 'Cornet 2 boules', 6.25),
+    (61, 12, 'Pinte à emporter', 10.75),
+    (62, 12, 'Lait frappé érable', 7.25),
+    (63, 13, 'Cornet 2 boules', 6.50),
+    (64, 13, 'Sorbet maison — 1 boule', 4.50),
+    (65, 13, 'Lait frappé fraise', 6.95),
+    -- Gâteaux et sandwichs à la crème glacée : offerts dans toutes les crèmeries
+    (66, 1, 'Gâteau à la crème glacée (part)', 7.25),
+    (67, 2, 'Gâteau à la crème glacée (part)', 6.95),
+    (68, 3, 'Gâteau à la crème glacée (part)', 7.50),
+    (69, 4, 'Gâteau à la crème glacée (part)', 7.95),
+    (70, 5, 'Gâteau à la crème glacée (part)', 7.75),
+    (71, 6, 'Gâteau à la crème glacée (part)', 7.25),
+    (72, 7, 'Gâteau à la crème glacée (part)', 7.50),
+    (73, 8, 'Gâteau à la crème glacée (part)', 7.95),
+    (74, 9, 'Gâteau à la crème glacée (part)', 7.25),
+    (75, 10, 'Gâteau à la crème glacée (part)', 7.75),
+    (76, 11, 'Gâteau à la crème glacée (part)', 7.95),
+    (77, 12, 'Gâteau à la crème glacée (part)', 6.95),
+    (78, 1, 'Sandwich à la crème glacée', 5.95),
+    (79, 2, 'Sandwich à la crème glacée', 5.75),
+    (80, 3, 'Sandwich à la crème glacée', 5.95),
+    (81, 4, 'Sandwich à la crème glacée', 6.25),
+    (82, 7, 'Sandwich à la crème glacée', 6.25),
+    (83, 8, 'Sandwich à la crème glacée', 6.50),
+    (84, 10, 'Sandwich à la crème glacée', 6.25),
+    (85, 11, 'Sandwich à la crème glacée', 6.50),
+    (86, 12, 'Sandwich à la crème glacée', 5.75),
+    (87, 13, 'Sandwich à la crème glacée', 5.95);
 
 INSERT INTO orders (id, user_id, status_id, order_number, created_at) VALUES
     (1, 2, 1, 'CMD-2026-0042', '2026-08-18 15:32:00'),
@@ -382,6 +461,69 @@ INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
     (1, 1, 2, 7.50), (1, 2, 1, 4.75), (1, 3, 3, 1.25),
     (2, 4, 1, 5.25), (2, 5, 1, 4.50),
     (3, 6, 1, 8.95);
+
+-- Avis de démonstration (note de 1 à 5, commentaire de 10 à 500 caractères, un avis par client et par crèmerie).
+-- Les Givrés (crèmerie 1) n'a pas d'avis : elle sert à tester le formulaire d'avis.
+INSERT INTO reviews (user_id, shop_id, rating, comment, created_at) VALUES
+    (2, 11, 5, 'Le gelato pistache est le meilleur que j''ai goûté à Québec. Service rapide et souriant.', '2026-08-19 16:10:00'),
+    (3, 11, 4, 'Très bon gelato et beaucoup de choix de sorbets. Un peu d''attente le samedi soir.', '2026-08-25 20:45:00'),
+    (4, 2, 5, 'Les molles vanille-chocolat sont parfaites et le personnel est adorable.', '2026-07-30 14:05:00'),
+    (5, 5, 4, 'Bons parfums végétaliens, la texture est crémeuse. Les pots à emporter sont pratiques.', '2026-08-03 13:20:00'),
+    (6, 10, 5, 'Les parfums changent souvent et les cornets gaufrés maison valent le détour.', '2026-08-11 19:30:00'),
+    (3, 10, 4, 'Belle découverte à Ottawa, le sorbet framboise était très frais.', '2026-08-28 15:00:00'),
+    (2, 3, 4, 'Molle trempée au chocolat généreuse et bon café. Terrasse agréable.', '2026-08-02 19:40:00'),
+    (4, 4, 3, 'Créations très colorées, mais un peu trop sucrées à mon goût.', '2026-08-06 17:15:00'),
+    (5, 9, 5, 'Crème glacée locale délicieuse, l''équipe prend le temps de faire goûter les parfums.', '2026-07-21 12:50:00'),
+    (6, 13, 4, 'Petite crèmerie sympathique, les sorbets maison sont excellents.', '2026-08-14 16:25:00'),
+    (2, 2, 4, 'La molle trempée caramel est addictive. Petite file le soir, mais elle avance vite.', '2026-07-12 20:10:00'),
+    (6, 2, 5, 'Mon arrêt obligé sur Saint-Denis. Le sundae aux fraises est généreux et frais.', '2026-08-21 15:35:00'),
+    (5, 3, 4, 'Bon rapport qualité-prix et la molle à la vanille est bien crémeuse.', '2026-07-27 18:20:00'),
+    (3, 3, 5, 'Le sundae brownie est incroyable et l''équipe est vraiment accueillante.', '2026-08-16 14:45:00'),
+    (2, 4, 4, 'Les combinaisons de saveurs sont originales, le lait frappé biscuits est un must.', '2026-08-09 19:55:00'),
+    (6, 4, 4, 'Joli comptoir, portions généreuses. Un peu cher, mais ça vaut le coup.', '2026-08-23 16:00:00'),
+    (3, 5, 5, 'Les pintes végétaliennes sont les meilleures que j''ai goûtées à Vancouver.', '2026-07-18 13:30:00'),
+    (4, 5, 4, 'Le flotteur à la racinette m''a ramené en enfance. Service sympathique.', '2026-08-12 17:10:00'),
+    (2, 6, 5, 'Les parfums changent au fil des saisons et sont toujours réussis.', '2026-07-08 15:25:00'),
+    (5, 6, 4, 'Très bon sandwich à la crème glacée, parfait pour une journée chaude.', '2026-07-30 14:00:00'),
+    (4, 6, 5, 'Le lait frappé chocolat est riche sans être trop sucré. On reviendra!', '2026-08-26 20:05:00'),
+    (3, 7, 4, 'Belle sélection sans produits laitiers, le sorbet citron est rafraîchissant.', '2026-07-24 16:40:00'),
+    (6, 7, 5, 'Crème glacée faite en petits lots, ça goûte vraiment la qualité.', '2026-08-18 13:15:00'),
+    (4, 8, 5, 'Le gelato est onctueux et les options végétaliennes sont savoureuses.', '2026-07-16 15:50:00'),
+    (2, 8, 4, 'L''affogato est parfait après le souper. Endroit chaleureux.', '2026-08-07 21:00:00'),
+    (6, 9, 4, 'Les saveurs locales sont uniques, j''ai adoré le lait frappé au chai.', '2026-08-01 16:30:00'),
+    (3, 9, 5, 'Accueil familial et crème glacée exceptionnelle. Une institution à Winnipeg!', '2026-08-20 14:10:00'),
+    (4, 10, 4, 'Les cornets gaufrés maison sentent bon dès l''entrée. Très bons parfums.', '2026-07-29 17:45:00'),
+    (5, 11, 5, 'Un vrai gelato italien, le granité citron est aussi excellent.', '2026-07-21 19:20:00'),
+    (2, 12, 4, 'Bonne crème glacée et le lait frappé à l''érable est délicieux.', '2026-07-19 15:05:00'),
+    (5, 12, 5, 'Petite adresse coup de cœur à Moncton, personnel très gentil.', '2026-08-15 18:35:00'),
+    (3, 13, 5, 'Le gâteau glacé est parfait pour une fête. Saveurs maison délicieuses.', '2026-07-26 13:55:00'),
+    (4, 13, 3, 'Bons sorbets, mais peu de places pour s''asseoir à l''intérieur.', '2026-08-29 16:50:00'),
+    -- Crèmerie Meu Meu et Hoche Glacé : 9 avis chacune, pour montrer la pagination des avis (5 par page)
+    (3, 2, 4, 'Les molles trempées sont généreuses. On revient chaque été!', '2026-06-14 19:10:00'),
+    (5, 2, 5, 'Personnel super gentil et cornets trempés au chocolat parfaits.', '2026-06-21 20:05:00'),
+    (9, 2, 5, 'Ma crèmerie préférée sur Saint-Denis, le sundae caramel est incroyable.', '2026-07-05 15:40:00'),
+    (10, 2, 3, 'Bonne crème glacée, mais la file était longue un vendredi soir.', '2026-07-12 21:15:00'),
+    (11, 2, 4, 'Belle terrasse et bons sorbets aux fruits. Prix raisonnables.', '2026-08-09 14:25:00'),
+    (12, 2, 5, 'Le sandwich à la crème glacée vaut le détour, très bien garni.', '2026-08-23 16:00:00'),
+    (4, 3, 4, 'Bon choix de saveurs et service rapide, même en pleine canicule.', '2026-06-18 18:20:00'),
+    (6, 3, 5, 'La molle à l''érable est un incontournable à Hochelaga.', '2026-06-30 20:40:00'),
+    (9, 3, 4, 'Portions généreuses et ambiance de quartier sympathique.', '2026-07-08 13:35:00'),
+    (10, 3, 5, 'Le lait frappé fraise est le meilleur que j''ai bu cette année.', '2026-07-24 17:05:00'),
+    (11, 3, 3, 'Correct, mais j''aurais aimé plus d''options sans lactose.', '2026-08-12 19:50:00'),
+    (12, 3, 4, 'Petite crèmerie charmante, le cornet gaufré est croustillant.', '2026-08-26 15:15:00');
+
+-- Favoris de démonstration
+INSERT INTO favorites (user_id, shop_id, created_at) VALUES
+    (2, 11, '2026-08-19 16:15:00'),
+    (2, 3, '2026-08-02 19:45:00'),
+    (3, 10, '2026-08-28 15:05:00');
+
+-- Commande d'un deuxième client : sert à vérifier qu'un client ne voit pas les commandes des autres
+INSERT INTO orders (id, user_id, status_id, order_number, created_at) VALUES
+    (4, 3, 1, 'CMD-2026-0050', '2026-08-28 14:40:00');
+
+INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
+    (4, 21, 2, 6.95), (4, 22, 1, 4.50);
 
 -- Exemple : total d'une commande, calculé à partir des articles
 -- SELECT o.order_number, SUM(oi.quantity * oi.unit_price) AS total_amount
