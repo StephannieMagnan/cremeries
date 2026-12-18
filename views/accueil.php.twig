@@ -1,7 +1,9 @@
 {#
-    Accueil : recherche à gauche, cartes des crèmeries à droite, pagination.
-    La recherche fonctionne sans JavaScript (formulaire GET).
-    Les filtres sans rechargement (/api/stores) seront ajoutés au sprint 3.
+    Accueil : recherche, filtres et tri à gauche, cartes des crèmeries à droite, pagination.
+
+    Sans JavaScript : le formulaire est envoyé en GET et la page est recalculée par AccueilController.
+    Avec JavaScript (recherche.js) : les résultats viennent de l'API /api/stores, sans rechargement;
+    les critères sont gardés dans l'adresse (URLSearchParams) et les boutons Précédent / Suivant fonctionnent.
 #}
 {% extends 'layout.php.twig' %}
 
@@ -19,7 +21,7 @@
         <search class="search-panel" aria-labelledby="titre-recherche">
             <h2 class="search-panel__title" id="titre-recherche">Trouver une crèmerie</h2>
 
-            <form action="{{ base }}/" method="get">
+            <form action="{{ base }}/" method="get" data-recherche>
                 <div class="search-panel__fields">
                     <div class="field">
                         <label class="field__label" for="q">Nom de la crèmerie</label>
@@ -28,43 +30,96 @@
 
                     <div class="field">
                         <label class="field__label" for="province_id">Province</label>
-                        <select class="field__input" id="province_id" name="province_id">
+                        <select class="field__input" id="province_id" name="province_id" data-villes="city_id" aria-describedby="aide-province">
                             <option value="">Toutes</option>
                             {% for province in provinces %}
                                 <option value="{{ province.id }}" {% if province.id == filtres.province_id %}selected{% endif %}>{{ province.name }}</option>
                             {% endfor %}
                         </select>
+                        <span class="field__hint" id="aide-province">Choisissez d'abord une province pour voir ses villes.</span>
                     </div>
+
+                    <div class="field">
+                        <label class="field__label" for="city_id">Ville</label>
+                        <select class="field__input" id="city_id" name="city_id" data-option-vide="Toutes">
+                            <option value="">Toutes</option>
+                            {% for ville in villes %}
+                                <option value="{{ ville.id }}" {% if ville.id == filtres.city_id %}selected{% endif %}>{{ ville.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="min_rating">Note des clients</label>
+                        <select class="field__input" id="min_rating" name="min_rating">
+                            <option value="">Toutes les notes</option>
+                            {% for note in [4, 3, 2] %}
+                                <option value="{{ note }}" {% if note == filtres.min_rating %}selected{% endif %}>{{ note }} étoiles et plus</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="sort">Trier par</label>
+                        <select class="field__input" id="sort" name="sort">
+                            <option value="name" {% if filtres.sort == 'name' %}selected{% endif %}>Nom (A à Z)</option>
+                            <option value="name_desc" {% if filtres.sort == 'name_desc' %}selected{% endif %}>Nom (Z à A)</option>
+                            <option value="rating" {% if filtres.sort == 'rating' %}selected{% endif %}>Meilleure note</option>
+                            {# La proximité demande la géolocalisation du navigateur : l'option est affichée par recherche.js #}
+                            <option value="proximity" data-proximite {% if filtres.sort == 'proximity' %}selected{% else %}hidden disabled{% endif %}>Proximité</option>
+                        </select>
+                    </div>
+
+                    {# Position du visiteur (tri par proximité) : remplie par recherche.js #}
+                    {% if filtres.sort == 'proximity' %}
+                        <input type="hidden" name="latitude" value="{{ filtres.latitude }}">
+                        <input type="hidden" name="longitude" value="{{ filtres.longitude }}">
+                    {% endif %}
                 </div>
+
+                <p class="field__hint u-mt-3" data-message-geo role="status"></p>
 
                 <div class="search-panel__actions u-mt-4">
                     <button class="btn btn--primary" type="submit">Rechercher</button>
-                    <a class="btn btn--secondary" href="{{ base }}/">Effacer</a>
+                    <a class="btn btn--secondary" href="{{ base }}/" data-effacer>Effacer</a>
                 </div>
             </form>
         </search>
 
-        <section aria-labelledby="titre-resultats">
+        <section class="results" aria-labelledby="titre-resultats" data-resultats>
             <div class="results-bar">
-                <h2 id="titre-resultats" class="visually-hidden">Résultats</h2>
-                <p role="status">{{ total }} crèmerie{{ total > 1 ? 's' }} trouvée{{ total > 1 ? 's' }}</p>
+                <h2 id="titre-resultats" class="visually-hidden" tabindex="-1">Résultats</h2>
+                <p class="u-m-0" role="status" data-nombre-resultats>{{ total }} crèmerie{{ total > 1 ? 's' }} trouvée{{ total > 1 ? 's' }}</p>
             </div>
 
-            {% if shops is empty %}
-                <div class="empty-state">
-                    <span class="empty-state__icon" aria-hidden="true">🍦</span>
-                    <p><strong>Aucune crèmerie ne correspond à ta recherche.</strong></p>
-                    <a class="btn btn--secondary" href="{{ base }}/">Voir toutes les crèmeries</a>
-                </div>
-            {% else %}
-                <ul class="shop-list">
-                    {% for shop in shops %}
-                        <li>{% include 'partials/carte-cremerie.php.twig' with {shop: shop} %}</li>
-                    {% endfor %}
-                </ul>
+            <div data-zone-resultats>
+                {% if shops is empty %}
+                    {% include 'partials/aucun-resultat.php.twig' %}
+                {% else %}
+                    <ul class="shop-list">
+                        {% for shop in shops %}
+                            <li>{% include 'partials/carte-retournable.php.twig' with {shop: shop} %}</li>
+                        {% endfor %}
+                    </ul>
 
-                {% include 'partials/pagination.php.twig' with {adresse: base ~ '/'} %}
-            {% endif %}
+                    {% include 'partials/pagination.php.twig' with {adresse: base ~ '/'} %}
+                {% endif %}
+            </div>
         </section>
     </div>
+
+    {# Modèles utilisés par recherche.js pour afficher les résultats de l'API (mêmes partiels que ci-dessus) #}
+    {% set exemple = {id: 0, name: '', address: '', city: '', province_code: '', image_url: 'images/cremeries/exemple.jpg', description: '-', rating: 5, reviews_count: 1, distance_km: 0} %}
+    <template id="modele-carte">
+        {% include 'partials/carte-retournable.php.twig' with {shop: exemple, favoris: []} %}
+    </template>
+    <template id="modele-aucun-resultat">
+        {% include 'partials/aucun-resultat.php.twig' %}
+    </template>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/villes.js" defer></script>
+    <script src="{{ base }}/js/favoris.js" defer></script>
+    <script src="{{ base }}/js/recherche.js" defer></script>
 {% endblock %}

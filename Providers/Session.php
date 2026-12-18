@@ -9,7 +9,7 @@ class Session
 {
     /**
      * Garde un message pour l'afficher sur la page suivante.
-     * $type : « succes » ou « erreur ».
+     * $type : « succes », « avertissement » ou « erreur ».
      */
     public static function ajouterMessage(string $type, string $texte): void
     {
@@ -40,10 +40,13 @@ class Session
     }
 
     /**
-     * Vérifie que le formulaire reçu provient bien du site.
+     * Vérifie que la requête provient bien du site.
+     * Formulaire : champ caché jeton_csrf. Appel fetch() : en-tête X-Jeton-CSRF.
      */
     public static function jetonCsrfValide(): bool
     {
-        return hash_equals(self::jetonCsrf(), (string) ($_POST['jeton_csrf'] ?? ''));
+        $jeton = $_POST['jeton_csrf'] ?? $_SERVER['HTTP_X_JETON_CSRF'] ?? '';
+
+        return hash_equals(self::jetonCsrf(), (string) $jeton);
     }
 }

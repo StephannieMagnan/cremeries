@@ -5,6 +5,7 @@
  * avec l'identifiant de la province. La liste des villes est remplacée.
  *
  * Utilisation : <select data-villes="id_du_select_des_villes">
+ * Un événement « villes-chargees » est envoyé sur la liste des villes une fois remplie.
  */
 (function () {
     const base = document.body.dataset.base || "";
@@ -14,7 +15,7 @@
      * Remplace les options de la liste des villes.
      */
     function remplirVilles(selectVilles, villes) {
-        const premiere = new Option("Choisir…", "");
+        const premiere = new Option(selectVilles.dataset.optionVide || "Choisir…", "");
         selectVilles.replaceChildren(premiere);
 
         villes.forEach(function (ville) {
@@ -78,6 +79,7 @@
                 }
 
                 remplirVilles(selectVilles, donnees);
+                selectVilles.dispatchEvent(new CustomEvent("villes-chargees"));
             } catch (erreur) {
                 remplirVilles(selectVilles, []);
                 afficherErreur(selectVilles, "Les villes n'ont pas pu être chargées. Réessayez dans un instant.");

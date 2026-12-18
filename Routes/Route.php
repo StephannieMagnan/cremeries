@@ -55,7 +55,34 @@ class Route
             }
         }
 
+        // L'adresse existe.
+        if (str_starts_with($adresse, '/api/') && self::existeAvecAutreMethode($methode, $adresse)) {
+            header('Allow: ' . ($methode === 'GET' ? 'POST' : 'GET'));
+            View::json(['erreur' => 'Cette adresse de l\'API n\'accepte pas la méthode ' . $methode . '.'], 405);
+            return;
+        }
+
         self::pageIntrouvable($adresse);
+    }
+
+    /**
+     * Vrai si une route d'une autre méthode HTTP correspond à l'adresse.
+     */
+    private static function existeAvecAutreMethode(string $methode, string $adresse): bool
+    {
+        foreach (self::$routes as $autreMethode => $routes) {
+            if ($autreMethode === $methode) {
+                continue;
+            }
+
+            foreach (array_keys($routes) as $modele) {
+                if (self::correspond($modele, $adresse) !== null) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
