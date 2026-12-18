@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Models\City;
 use App\Models\CustomerProfile;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Province;
 use App\Models\User;
 use App\Providers\Auth;
@@ -12,8 +14,8 @@ use App\Providers\Validator;
 use App\Providers\View;
 
 /**
- * Gestion client : consultation et modification du profil.
- * Un client ne voit et ne modifie que son propre profil.
+ * Gestion client : profil et commandes.
+ * Un client ne voit et ne modifie que son propre profil, et ne voit que ses propres commandes.
  */
 class AccountController extends Controller
 {
@@ -87,16 +89,43 @@ class AccountController extends Controller
     }
 
     /**
-     * GET /account/orders : mes commandes.
+     * GET /account/orders : commandes du client connecté (date, numéro, statut, total).
      */
     public function orders(): void
     {
         Auth::exigerConnexion();
 
-        View::render('account/a-venir', [
-            'menu'   => 'account',
-            'onglet' => 'orders',
-            'titre'  => 'Mes commandes',
+        $order = new Order();
+
+        View::render('account/orders', [
+            'menu'      => 'account',
+            'onglet'    => 'orders',
+            'commandes' => $order->selectParClient(Auth::id()),
+        ]);
+    }
+
+    /**
+     * GET /account/orders/{id} : détail d'une commande (produits, quantités, prix, sous-totaux).
+     * La commande est cherchée avec l'identifiant du client connecté.
+     */
+    public function order(int $id): void
+    {
+        Auth::exigerConnexion();
+
+        $order = new Order();
+        $commande = $order->selectPourClient($id, Auth::id());
+
+        if (!$commande) {
+            $this->arreterAvecErreur(404, 'Commande introuvable', 'Cette commande n\'existe pas ou ne fait pas partie de vos commandes.');
+        }
+
+        $orderItem = new OrderItem();
+
+        View::render('account/order', [
+            'menu'     => 'account',
+            'onglet'   => 'orders',
+            'commande' => $commande,
+            'articles' => $orderItem->selectParCommande($id),
         ]);
     }
 

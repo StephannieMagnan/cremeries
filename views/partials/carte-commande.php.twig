@@ -1,0 +1,23 @@
+{#
+    Carte d'une commande (Mes commandes) : toute la carte mène au détail.
+    Variable : commande (id, order_number, created_at, status, total, shops)
+#}
+<article class="order-card">
+    <div>
+        <h3 class="order-card__number">
+            <a href="{{ base }}/account/orders/{{ commande.id }}">Commande {{ commande.order_number }}</a>
+        </h3>
+        <p class="order-card__meta">
+            Passée le <time datetime="{{ commande.created_at|date('Y-m-d') }}">{{ commande.created_at|date('d/m/Y') }}</time>
+        </p>
+        {% if commande.shops %}
+            <p class="order-card__shops">{{ commande.shops }}</p>
+        {% endif %}
+    </div>
+
+    {% include 'partials/statut-commande.php.twig' with {statut: commande.status} only %}
+
+    <p class="order-card__total u-m-0">
+        <span class="visually-hidden">Total : </span>{{ commande.total|number_format(2, ',', ' ') }} $
+    </p>
+</article>

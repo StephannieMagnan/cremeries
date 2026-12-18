@@ -1,0 +1,76 @@
+{#
+    Détail d'une commande : produits, crèmeries, quantités, prix et sous-totaux.
+    Le total est calculé (somme des sous-totaux) : il n'est pas enregistré dans la base.
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Commande {{ commande.order_number }}{% endblock %}
+
+{% block contenu %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a href="{{ base }}/account">Mon compte</a></li>
+            <li><a href="{{ base }}/account/orders">Mes commandes</a></li>
+            <li aria-current="page">{{ commande.order_number }}</li>
+        </ol>
+    </nav>
+
+    <h1>Commande {{ commande.order_number }}</h1>
+
+    <div class="account-layout">
+        {% include 'account/_menu.php.twig' %}
+
+        <section class="panel" aria-labelledby="titre-articles">
+            <dl class="order-summary">
+                <div>
+                    <dt>Date</dt>
+                    <dd><time datetime="{{ commande.created_at|date('Y-m-d\\TH:i') }}">{{ commande.created_at|date('d/m/Y à H:i') }}</time></dd>
+                </div>
+                <div>
+                    <dt>Statut</dt>
+                    <dd>{% include 'partials/statut-commande.php.twig' with {statut: commande.status} only %}</dd>
+                </div>
+                <div>
+                    <dt>Total</dt>
+                    <dd>{{ commande.total|number_format(2, ',', ' ') }} $</dd>
+                </div>
+            </dl>
+
+            <h2 id="titre-articles">Articles commandés</h2>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <caption class="visually-hidden">Articles de la commande {{ commande.order_number }}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Produit</th>
+                            <th scope="col">Crèmerie</th>
+                            <th scope="col" class="num">Quantité</th>
+                            <th scope="col" class="num">Prix unitaire</th>
+                            <th scope="col" class="num">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for article in articles %}
+                            <tr>
+                                <td>{{ article.product }}</td>
+                                <td><a href="{{ base }}/shops/{{ article.shop_id }}">{{ article.shop }}</a></td>
+                                <td class="num">{{ article.quantity }}</td>
+                                <td class="num">{{ article.unit_price|number_format(2, ',', ' ') }} $</td>
+                                <td class="num">{{ article.subtotal|number_format(2, ',', ' ') }} $</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="4">Total</th>
+                            <td class="num">{{ commande.total|number_format(2, ',', ' ') }} $</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <a class="btn btn--secondary u-mt-4" href="{{ base }}/account/orders">‹ Retour à mes commandes</a>
+        </section>
+    </div>
+{% endblock %}

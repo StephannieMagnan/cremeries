@@ -1,0 +1,5 @@
+{#
+    Statut d'une commande : payée ou annulée.
+    Variable : statut (nom dans la table order_statuses)
+#}
+<span class="tag {{ statut == 'payée' ? 'tag--status-paid' : 'tag--status-cancelled' }}">{{ statut|capitalize }}</span>
