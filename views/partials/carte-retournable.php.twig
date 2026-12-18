@@ -1,0 +1,28 @@
+{#
+    Carte retournable de l'accueil : une crèmerie, deux faces.
+
+    - Recto : la photo, le nom et la note des avis. Purement visuel :
+      le recto ne contient aucune information qui n'est pas aussi au verso.
+    - Verso : la carte habituelle, avec le lien, la note et le cœur.
+
+    La carte se retourne après un court délai de survol, et quand un de ses éléments reçoit le focus (clavier).
+    Sur un écran tactile (pas de survol), seul le verso est affiché.
+    Variables : shop, favoris 
+#}
+<div class="shop-flip">
+    <div class="shop-flip__inner">
+        <div class="shop-flip__face shop-flip__front" aria-hidden="true">
+            {% if shop.image_url %}
+                <img class="shop-flip__photo" src="{{ image_url(shop.image_url) }}" alt="" loading="lazy">
+            {% else %}
+                <div class="shop-flip__photo shop-flip__photo--empty">🍦</div>
+            {% endif %}
+
+            <p class="shop-flip__name">{{ shop.name }}</p>
+
+            {% include 'partials/note.php.twig' with {note: shop.rating, nombre: shop.reviews_count} only %}
+        </div>
+
+        {% include 'partials/carte-cremerie.php.twig' with {retournable: true} %}
+    </div>
+</div>

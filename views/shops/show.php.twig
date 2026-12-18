@@ -1,14 +1,22 @@
 {#
     Fiche détaillée d'une crèmerie (GET /shops/{id}) : carte de la crèmerie (la même que sur l'accueil),
-    photos et avis (devis, section 6.1).
+    photos, menu et avis.
 
-    Disposition, de haut en bas :
-    1. la carte, sur toute la largeur (boutons Modifier, Produits et Supprimer pour son administrateur) ;
-    2. les photos (1 à 3), côte à côte ;
-    3. les avis : la liste des avis et l'encadré « Donner mon avis » sur la même ligne en bureau.
-    La liste des avis et le formulaire sans rechargement arrivent au sprint 3.
+    Disposition :
+    1. à gauche, la carte (boutons Modifier, Produits et Supprimer pour son administrateur)
+       et les photos (1 à 3) côte à côte;
+    2. à droite, le menu : produits et prix de la crèmerie; un client choisit les quantités et commande
+       (POST /shops/{id}/orders, paiement simulé). commande.js calcule le total pendant le choix.
+       En mobile, le menu passe sous les photos;
+    3. en dessous, sur toute la largeur, les avis : la liste des avis et l'encadré « Donner mon avis »
+       sur la même ligne en bureau.
+
+    Avis : le formulaire est envoyé sans JavaScript (POST /shops/{id}/reviews).
+    Avec JavaScript, avis.js l'envoie à l'API : le nouvel avis apparaît sans rechargement
+    et le formulaire est retiré (un seul avis par client).
 #}
 {% extends 'layout.php.twig' %}
+{% import 'partials/formulaire.php.twig' as champ %}
 
 {% block titre %}{{ shop.name }}{% endblock %}
 
@@ -21,46 +29,173 @@
     </nav>
 
     <div class="shop-page">
-        {% include 'partials/carte-cremerie.php.twig' with {shop: shop, fiche: true, proprietaire: proprietaire} %}
+        <div class="shop-page__top">
+            <div class="shop-page__main">
+                {% include 'partials/carte-cremerie.php.twig' with {shop: shop, fiche: true, proprietaire: proprietaire} %}
 
-        <div class="gallery gallery--{{ images|length }}">
-            {% for image in images %}
-                <img src="{{ image.image_url }}" alt="{{ shop.name }} — photo {{ loop.index }}" width="400" height="300" {% if not loop.first %}loading="lazy"{% endif %}>
-            {% else %}
-                <div class="gallery__empty" aria-hidden="true"></div>
-            {% endfor %}
+                <div class="gallery gallery--{{ images|length }}">
+                    {% for image in images %}
+                        <img src="{{ image_url(image.image_url) }}" alt="{{ shop.name }} — photo {{ loop.index }}" width="400" height="300" {% if not loop.first %}loading="lazy"{% endif %}>
+                    {% else %}
+                        <div class="gallery__empty" aria-hidden="true"></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <section class="menu-board" aria-labelledby="titre-menu">
+                <h2 class="menu-board__title" id="titre-menu">Menu</h2>
+
+                {% if produits is empty %}
+                    <p class="u-m-0">Le menu de cette crèmerie n'est pas encore disponible.</p>
+                {% elseif etat_commande == 'client' %}
+                    <form class="menu-order" action="{{ base }}/shops/{{ shop.id }}/orders" method="post" data-commande novalidate>
+                        <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+
+                        <ul class="menu-list">
+                            {% for produit in produits %}
+                                <li class="menu-item">
+                                    <label class="menu-item__name" for="quantite-{{ produit.id }}">{{ produit.name }}</label>
+                                    <span class="menu-item__price">{{ produit.price|number_format(2, ',', ' ') }} $</span>
+                                    <input class="menu-item__quantity" type="number" id="quantite-{{ produit.id }}"
+                                           name="quantites[{{ produit.id }}]" value="0" min="0" max="{{ quantite_max }}" step="1"
+                                           inputmode="numeric" data-prix="{{ produit.price }}"
+                                           aria-describedby="aide-commande">
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <p class="menu-board__note" id="aide-commande">
+                            Choisissez la quantité de chaque produit (0 à {{ quantite_max }}). Prix en dollars canadiens, taxes en sus.
+                        </p>
+                        <p class="field__error" role="alert" data-erreur-commande hidden></p>
+
+                        <div class="menu-order__footer">
+                            {# Total affiché par commande.js; sans JavaScript, il est calculé dans le détail de la commande #}
+                            <p class="menu-order__total u-m-0" aria-live="polite" data-total-commande hidden>
+                                Total : <strong>0,00 $</strong>
+                            </p>
+                            <button class="btn btn--primary" type="submit">Commander</button>
+                        </div>
+                        <p class="menu-board__note u-m-0">Paiement simulé : aucune carte n'est demandée.</p>
+                    </form>
+                {% else %}
+                    <ul class="menu-list">
+                        {% for produit in produits %}
+                            <li class="menu-item">
+                                <span class="menu-item__name">{{ produit.name }}</span>
+                                <span class="menu-item__price">{{ produit.price|number_format(2, ',', ' ') }} $</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="menu-board__note">Prix en dollars canadiens, taxes en sus.</p>
+                    {% if etat_commande == 'visiteur' %}
+                        <p class="menu-board__note">
+                            <a href="{{ base }}/login?retour={{ ('/shops/' ~ shop.id)|url_encode }}">Connectez-vous</a> pour commander.
+                        </p>
+                    {% endif %}
+                {% endif %}
+            </section>
         </div>
 
         <section aria-labelledby="titre-avis">
             <h2 id="titre-avis">Avis des clients</h2>
 
-            {# Formulaire d'avis : réservé aux clients et aux visiteurs (invités à se connecter) #}
-            {% set encadre_avis = not utilisateur or utilisateur.role == 'client' %}
+            <div class="reviews__summary" data-resume-avis>
+                {% include 'partials/note.php.twig' with {note: shop.rating, nombre: shop.reviews_count} only %}
+            </div>
 
-            <div class="reviews{{ encadre_avis ? ' reviews--avec-formulaire' }}">
-                <div class="empty-state">
-                    <span class="empty-state__icon" aria-hidden="true">💬</span>
-                    <p>Aucun avis pour l'instant.</p>
+            <div class="reviews{{ etat_avis ? ' reviews--avec-formulaire' }}">
+                <div class="reviews__list">
+                    <ol class="review-list" data-liste-avis {% if avis is empty %}hidden{% endif %}>
+                        {% for un_avis in avis %}
+                            {% include 'partials/avis.php.twig' with {avis: un_avis} only %}
+                        {% endfor %}
+                    </ol>
+
+                    <div class="empty-state" data-avis-vide {% if avis is not empty %}hidden{% endif %}>
+                        <span class="empty-state__icon" aria-hidden="true">💬</span>
+                        <p>Aucun avis pour l'instant.</p>
+                    </div>
+
+                    {# Même pagination que l'accueil : 5 avis par page (?page=2#titre-avis) #}
+                    {% include 'partials/pagination.php.twig' with {
+                        page: page_avis,
+                        nombre_pages: pages_avis,
+                        adresse: base ~ '/shops/' ~ shop.id,
+                        parametres: {},
+                        ancre: '#titre-avis',
+                        libelle: 'Pages des avis'
+                    } %}
                 </div>
 
-                {% if encadre_avis %}
-                    <section class="review-box" aria-labelledby="titre-donner-avis">
+                {# Encadré « Donner mon avis » : visiteurs (invités à se connecter) et clients seulement #}
+                {% if etat_avis %}
+                    <section class="review-box" aria-labelledby="titre-donner-avis" data-encadre-avis>
                         <h3 class="review-box__title" id="titre-donner-avis">Donner mon avis</h3>
-                        {% if utilisateur %}
-                            <p class="u-m-0">Le formulaire d'avis sera bientôt disponible.</p>
-                        {% else %}
+
+                        {% if etat_avis == 'visiteur' %}
                             <p class="u-m-0">Connectez-vous pour donner votre avis sur cette crèmerie.</p>
-                            <a class="btn btn--primary" href="{{ base }}/login">Se connecter</a>
+                            <a class="btn btn--primary" href="{{ base }}/login?retour={{ ('/shops/' ~ shop.id)|url_encode }}">Se connecter</a>
+
+                        {% elseif etat_avis == 'deja' %}
+                            <p class="u-m-0">Merci! Vous avez déjà donné votre avis sur cette crèmerie.</p>
+
+                        {% else %}
+                            <form class="review-form" action="{{ base }}/shops/{{ shop.id }}/reviews" method="post"
+                                  data-valider data-avis="{{ shop.id }}" novalidate>
+                                <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+
+                                <fieldset class="field rating-input{{ champ.classe(erreurs_avis, 'rating') }}">
+                                    <legend class="field__label">Note</legend>
+                                    {# Ordre 5 à 1 dans le HTML, affiché de 1 à 5 (row-reverse) : les étoiles se colorent jusqu'à la note choisie #}
+                                    <div class="rating-input__stars">
+                                        {% for note in 5..1 %}
+                                            <input class="visually-hidden" type="radio" id="note-{{ note }}" name="rating" value="{{ note }}" required data-message-requis="Choisissez une note de 1 à 5 étoiles."
+                                                   {% if valeurs_avis.rating|default('') == note %}checked{% endif %}{{ champ.attributs(erreurs_avis, 'rating') }}>
+                                            <label for="note-{{ note }}" title="{{ note }} sur 5">
+                                                <span aria-hidden="true">★</span>
+                                                <span class="visually-hidden">{{ note }} étoile{{ note > 1 ? 's' }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                    {{ champ.erreur(erreurs_avis, 'rating') }}
+                                </fieldset>
+
+                                <div class="field{{ champ.classe(erreurs_avis, 'comment') }}">
+                                    <label class="field__label" for="comment">Commentaire</label>
+                                    <textarea class="field__input" id="comment" name="comment" rows="4" required
+                                              minlength="{{ avis_min }}" maxlength="{{ avis_max }}"
+                                              aria-describedby="aide-commentaire{% if erreurs_avis.comment is defined %} erreur-comment{% endif %}"
+                                              {% if erreurs_avis.comment is defined %}aria-invalid="true"{% endif %}>{{ valeurs_avis.comment|default('') }}</textarea>
+                                    <span class="field__hint" id="aide-commentaire">De {{ avis_min }} à {{ avis_max }} caractères. <span data-compteur></span></span>
+                                    {{ champ.erreur(erreurs_avis, 'comment') }}
+                                </div>
+
+                                <button class="btn btn--primary" type="submit">Publier mon avis</button>
+                            </form>
                         {% endif %}
                     </section>
                 {% endif %}
             </div>
         </section>
     </div>
+
+    {# Modèle utilisé par avis.js pour afficher le nouvel avis #}
+    <template id="modele-avis">
+        {% include 'partials/avis.php.twig' with {avis: {author: '', rating: 5, comment: '', created_at: 'now'}} only %}
+    </template>
 {% endblock %}
 
 {% block scripts %}
     {% if proprietaire %}
         <script src="{{ base }}/js/confirmation.js" defer></script>
+    {% endif %}
+    <script src="{{ base }}/js/favoris.js" defer></script>
+    {% if etat_avis == 'formulaire' %}
+        <script src="{{ base }}/js/validation.js" defer></script>
+        <script src="{{ base }}/js/avis.js" defer></script>
+    {% endif %}
+    {% if etat_commande == 'client' and produits is not empty %}
+        <script src="{{ base }}/js/commande.js" defer></script>
     {% endif %}
 {% endblock %}

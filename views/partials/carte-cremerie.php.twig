@@ -4,17 +4,23 @@
                 fiche        (true : fiche de la crèmerie — sans vignette ni note, car les photos et les avis
                               sont sur la page ; nom en titre principal et description complète)
                 proprietaire (true : fiche vue par son administrateur — boutons Modifier, Produits et Supprimer)
+                favoris      (identifiants des crèmeries favorites, pour le cœur)
+                retournable  (true : verso de la carte à jouer de l'accueil, voir carte-retournable)
+
+    Sur l'accueil, la même carte sert aussi de modèle (<template>) à recherche.js
+    pour afficher les résultats de l'API /api/stores : les classes shop-card__… servent à la remplir.
 #}
 {% set fiche = fiche|default(false) %}
 {% set proprietaire = proprietaire|default(false) %}
+{% set retournable = retournable|default(false) %}
 
-<article class="shop-card{{ fiche ? ' shop-card--fiche' }}">
+<article class="shop-card{{ fiche ? ' shop-card--fiche' }}{{ retournable ? ' shop-flip__face shop-flip__back' }}">
     {% include 'partials/favori.php.twig' %}
 
     <div class="shop-card__head">
         {% if not fiche %}
             {% if shop.image_url %}
-                <img class="shop-card__thumb" src="{{ shop.image_url }}" alt="" width="72" height="72" loading="lazy">
+                <img class="shop-card__thumb" src="{{ image_url(shop.image_url) }}" alt="" width="72" height="72" loading="lazy">
             {% else %}
                 <div class="shop-card__thumb shop-card__thumb--empty" aria-hidden="true"></div>
             {% endif %}
@@ -44,6 +50,11 @@
     {% if not fiche %}
         <div class="shop-card__footer">
             {% include 'partials/note.php.twig' with {note: shop.rating, nombre: shop.reviews_count} only %}
+
+            {# Distance : seulement avec le tri par proximité #}
+            {% if shop.distance_km is defined and shop.distance_km is not null %}
+                <p class="shop-card__distance">À {{ shop.distance_km|number_format(1, ',', ' ') }} km</p>
+            {% endif %}
         </div>
     {% endif %}
 
