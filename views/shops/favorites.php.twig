@@ -1,0 +1,34 @@
+{#
+    Mes favoris (GET /shops/favorites) : crèmeries favorites de l'utilisateur connecté.
+    Avec JavaScript, une crèmerie retirée (coeur) disparaît de la liste sans rechargement (favoris.js).
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Mes favoris{% endblock %}
+
+{% block contenu %}
+    <div class="results-bar">
+        <h1 class="u-m-0">Mes favoris</h1>
+        {% if shops is not empty %}
+            <p class="u-m-0" data-nombre-favoris>{{ shops|length }} crèmerie{{ shops|length > 1 ? 's' }} favorite{{ shops|length > 1 ? 's' }}</p>
+        {% endif %}
+    </div>
+
+    {% if shops is not empty %}
+        <ul class="shop-list" data-liste-favoris>
+            {% for shop in shops %}
+                <li>{% include 'partials/carte-retournable.php.twig' with {shop: shop} %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="empty-state" data-favoris-vide {% if shops is not empty %}hidden{% endif %}>
+        <span class="empty-state__icon" aria-hidden="true">♡</span>
+        <p><strong>Vous n'avez pas encore de crèmerie favorite.</strong> Touchez le cœur d'une crèmerie pour la retrouver ici.</p>
+        <a class="btn btn--primary" href="{{ base }}/">Découvrir les crèmeries</a>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/favoris.js" defer></script>
+{% endblock %}

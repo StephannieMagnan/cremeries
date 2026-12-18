@@ -1,15 +1,27 @@
 {#
-    Bouton favori (cœur) d'une crèmerie.
-    Variable : shop (id, name). Le cœur est placé en haut à droite de la carte.
+    Bouton favori (coeur) d'une crèmerie, en haut à droite de la carte.
+    Variables : shop (id, name), favoris (identifiants des crèmeries favorites de l'utilisateur)
 
-    Sprint 2 : affichage seulement.
-    Sprint 3 : favoris.js ajoutera ou retirera le favori sans rechargement
-    (data-favori, aria-pressed et le symbole ♡ / ♥ seront mis à jour).
-    Visiteur : le cœur mène à la connexion (devis, section 10).
+    Utilisateur connecté : formulaire POST /shops/{id}/favorite, qui fonctionne sans JavaScript.
+    Avec JavaScript, favoris.js intercepte l'envoi et appelle POST /api/favorites (sans rechargement) :
+    aria-pressed, le symbole ♡ / ♥ et le libellé sont mis à jour.
+    Visiteur : le coeur invite à se connecter, puis ramène à la page (devis, section 10).
+    Propriétaire : pas de cœur, on ne met pas sa propre crèmerie dans ses favoris.
 #}
-{% if utilisateur %}
-    <button class="favorite-btn" type="button" aria-pressed="false" data-favori="{{ shop.id }}"
-            aria-label="Ajouter {{ shop.name }} aux favoris">♡</button>
+{% set favori = shop.id in favoris|default([]) %}
+{% set proprietaire_carte = utilisateur and shop.owner_id is defined and shop.owner_id == utilisateur.id %}
+
+{% if proprietaire_carte %}
+    {# aucun coeur sur ses propres crèmeries #}
+{% elseif utilisateur %}
+    <form class="favorite-form" action="{{ base }}/shops/{{ shop.id }}/favorite" method="post" data-favori="{{ shop.id }}">
+        <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+        <input type="hidden" name="retour" value="{{ adresse_courante }}">
+        <button class="favorite-btn" type="submit" data-nom="{{ shop.name }}"
+                aria-pressed="{{ favori ? 'true' : 'false' }}"
+                aria-label="{{ favori ? 'Retirer ' ~ shop.name ~ ' des favoris' : 'Ajouter ' ~ shop.name ~ ' aux favoris' }}">{{ favori ? '♥' : '♡' }}</button>
+    </form>
 {% else %}
-    <a class="favorite-btn" href="{{ base }}/login" aria-label="Connectez-vous pour ajouter {{ shop.name }} aux favoris">♡</a>
+    <a class="favorite-btn" href="{{ base }}/login?retour={{ adresse_courante|url_encode }}"
+       aria-label="Connectez-vous pour ajouter {{ shop.name }} aux favoris">♡</a>
 {% endif %}
