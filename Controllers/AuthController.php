@@ -21,6 +21,11 @@ class AuthController extends Controller
             View::redirect('/account');
         }
 
+        // Page à afficher après la connexion.
+        if (isset($_GET['retour'])) {
+            $_SESSION['retour_apres_connexion'] = $this->adresseInterne($_GET['retour'], '/account');
+        }
+
         View::render('auth/login', [
             'menu'    => 'login',
             'courriel' => '',
@@ -57,7 +62,10 @@ class AuthController extends Controller
         Auth::connecter($compte);
 
         Session::ajouterMessage('succes', 'Bon retour, ' . $compte['first_name'] . '!');
-        View::redirect(Auth::adresseDeRetour('/account'));
+
+        // Le super administrateur arrive directement à la gestion des comptes
+        $parDefaut = $compte['role'] === Auth::ROLE_SUPERADMIN ? '/admin/users' : '/account';
+        View::redirect(Auth::adresseDeRetour($parDefaut));
     }
 
     /**

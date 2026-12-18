@@ -11,6 +11,8 @@ class Auth
 {
     public const ROLE_CLIENT = 'client';
     public const ROLE_ADMIN = 'admin';
+    /** Super administrateur : gère les comptes des clients et des administrateurs. */
+    public const ROLE_SUPERADMIN = 'superadmin';
 
     /**
      * Ouvre la session de l'utilisateur après une connexion réussie.

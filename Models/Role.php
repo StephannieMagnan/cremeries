@@ -3,7 +3,7 @@
 namespace App\Models;
 
 /**
- * Modèle de la table roles (client, admin).
+ * Modèle de la table roles.
  */
 class Role extends CRUD
 {
