@@ -113,18 +113,6 @@ class Validator
     }
 
     /**
-     * La valeur doit être une adresse Web complète.
-     */
-    public function url(): self
-    {
-        if ($this->peutVerifier() && filter_var($this->valeur, FILTER_VALIDATE_URL) === false) {
-            $this->ajouterErreur($this->libelle . ' doit être une adresse complète, par exemple https://www.exemple.com.');
-        }
-
-        return $this;
-    }
-
-    /**
      * Le texte doit contenir au moins $longueur caractères.
      */
     public function min(int $longueur): self

@@ -7,3 +7,7 @@ vendor/
 # Documents remis seulement sur Moodle
 *.docx
 ~$*.docx
+
+# Photos téléversées : seul le dossier vide est publié
+uploads/cremeries/*
+!uploads/cremeries/.gitkeep
