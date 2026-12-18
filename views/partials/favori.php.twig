@@ -1,0 +1,15 @@
+{#
+    Bouton favori (cœur) d'une crèmerie.
+    Variable : shop (id, name). Le cœur est placé en haut à droite de la carte.
+
+    Sprint 2 : affichage seulement.
+    Sprint 3 : favoris.js ajoutera ou retirera le favori sans rechargement
+    (data-favori, aria-pressed et le symbole ♡ / ♥ seront mis à jour).
+    Visiteur : le cœur mène à la connexion (devis, section 10).
+#}
+{% if utilisateur %}
+    <button class="favorite-btn" type="button" aria-pressed="false" data-favori="{{ shop.id }}"
+            aria-label="Ajouter {{ shop.name }} aux favoris">♡</button>
+{% else %}
+    <a class="favorite-btn" href="{{ base }}/login" aria-label="Connectez-vous pour ajouter {{ shop.name }} aux favoris">♡</a>
+{% endif %}

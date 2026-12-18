@@ -1,0 +1,72 @@
+{#
+    Produits d'une crèmerie (GET /shops/{id}/products) : liste et formulaire d'ajout.
+    Réservé au propriétaire de la crèmerie.
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Produits — {{ shop.name }}{% endblock %}
+
+{% block contenu %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a href="{{ base }}/shops/owned">Mes crèmeries</a></li>
+            <li><a href="{{ base }}/shops/{{ shop.id }}">{{ shop.name }}</a></li>
+            <li aria-current="page">Produits</li>
+        </ol>
+    </nav>
+
+    <h1>Produits de {{ shop.name }}</h1>
+
+    <div class="shop-layout">
+        <section aria-labelledby="titre-liste">
+            <h2 id="titre-liste">Liste des produits</h2>
+
+            {% if produits is empty %}
+                <div class="empty-state">
+                    <span class="empty-state__icon" aria-hidden="true">🍨</span>
+                    <p><strong>Aucun produit pour l'instant.</strong> Ajoutez le premier avec le formulaire.</p>
+                </div>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <caption class="visually-hidden">Produits de {{ shop.name }}</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Produit</th>
+                                <th scope="col" class="num">Prix</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for produit in produits %}
+                                <tr>
+                                    <td>{{ produit.name }}</td>
+                                    <td class="num">{{ produit.price|number_format(2, ',', ' ') }} $</td>
+                                    <td>
+                                        <div class="actions">
+                                            <a class="btn btn--secondary" href="{{ base }}/products/{{ produit.id }}/edit" aria-label="Modifier {{ produit.name }}">Modifier</a>
+                                            <form action="{{ base }}/products/{{ produit.id }}/delete" method="post" data-confirmer="Supprimer le produit « {{ produit.name }} »?">
+                                                <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+                                                <button class="btn btn--danger" type="submit" aria-label="Supprimer {{ produit.name }}">Supprimer</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="panel" aria-labelledby="titre-ajout">
+            <h2 id="titre-ajout">Ajouter un produit</h2>
+            {% include 'products/_champs.php.twig' with {action: '/shops/' ~ shop.id ~ '/products', bouton: 'Ajouter le produit'} %}
+        </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/validation.js" defer></script>
+    <script src="{{ base }}/js/confirmation.js" defer></script>
+{% endblock %}

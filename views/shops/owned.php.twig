@@ -1,0 +1,29 @@
+{#
+    Mes crèmeries (GET /shops/owned) : crèmeries de l'administrateur connecté.
+    Mêmes cartes que l'accueil ; Modifier, Produits et Supprimer sont sur la fiche de chaque crèmerie.
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Mes crèmeries{% endblock %}
+
+{% block contenu %}
+    <div class="results-bar">
+        <h1 class="u-m-0">Mes crèmeries</h1>
+        <a class="btn btn--primary" href="{{ base }}/shops/create">+ Ajouter une crèmerie</a>
+    </div>
+
+    {% if shops is empty %}
+        <div class="empty-state">
+            <span class="empty-state__icon" aria-hidden="true">🍦</span>
+            <p><strong>Vous n'avez pas encore de crèmerie.</strong></p>
+            <a class="btn btn--primary" href="{{ base }}/shops/create">Ajouter ma première crèmerie</a>
+        </div>
+    {% else %}
+        <ul class="shop-list">
+            {% for shop in shops %}
+                <li>{% include 'partials/carte-cremerie.php.twig' with {shop: shop} %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+

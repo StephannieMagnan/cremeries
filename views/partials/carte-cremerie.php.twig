@@ -1,0 +1,60 @@
+{#
+    Carte d'une crèmerie : la même carte partout dans le site.
+    Variables : shop         (ligne de Shop::rechercher, Shop::selectParProprietaire ou Shop::selectDetail)
+                fiche        (true : fiche de la crèmerie — sans vignette ni note, car les photos et les avis
+                              sont sur la page ; nom en titre principal et description complète)
+                proprietaire (true : fiche vue par son administrateur — boutons Modifier, Produits et Supprimer)
+#}
+{% set fiche = fiche|default(false) %}
+{% set proprietaire = proprietaire|default(false) %}
+
+<article class="shop-card{{ fiche ? ' shop-card--fiche' }}">
+    {% include 'partials/favori.php.twig' %}
+
+    <div class="shop-card__head">
+        {% if not fiche %}
+            {% if shop.image_url %}
+                <img class="shop-card__thumb" src="{{ shop.image_url }}" alt="" width="72" height="72" loading="lazy">
+            {% else %}
+                <div class="shop-card__thumb shop-card__thumb--empty" aria-hidden="true"></div>
+            {% endif %}
+        {% endif %}
+        <div>
+            {% if fiche %}
+                <h1 class="shop-card__name" id="nom-cremerie">{{ shop.name }}</h1>
+                <address class="shop-card__address">{{ shop.address }}<br>{{ shop.city }} ({{ shop.province }}) {{ shop.postal_code }}</address>
+            {% else %}
+                <h3 class="shop-card__name"><a href="{{ base }}/shops/{{ shop.id }}">{{ shop.name }}</a></h3>
+                <address class="shop-card__address">{{ shop.address }}, {{ shop.city }} ({{ shop.province_code }})</address>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if shop.description %}
+        <p class="shop-card__description">
+            {% if fiche %}
+                {{ shop.description }}
+            {% else %}
+                {{ shop.description|length > 140 ? shop.description|slice(0, 140)|trim ~ '…' : shop.description }}
+            {% endif %}
+        </p>
+    {% endif %}
+
+    {# Note : pas sur la fiche, puisque les avis sont affichés juste en dessous #}
+    {% if not fiche %}
+        <div class="shop-card__footer">
+            {% include 'partials/note.php.twig' with {note: shop.rating, nombre: shop.reviews_count} only %}
+        </div>
+    {% endif %}
+
+    {% if fiche and proprietaire %}
+        <div class="shop-card__actions">
+            <a class="btn btn--secondary" href="{{ base }}/shops/{{ shop.id }}/edit">Modifier</a>
+            <a class="btn btn--secondary" href="{{ base }}/shops/{{ shop.id }}/products">Produits</a>
+            <form action="{{ base }}/shops/{{ shop.id }}/delete" method="post" data-confirmer="Supprimer la crèmerie « {{ shop.name }} »? Ses images et ses produits seront aussi supprimés.">
+                <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+                <button class="btn btn--danger" type="submit">Supprimer</button>
+            </form>
+        </div>
+    {% endif %}
+</article>

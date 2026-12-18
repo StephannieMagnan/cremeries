@@ -1,0 +1,25 @@
+{#
+    Pagination.
+    Variables : page (page courante), nombre_pages, adresse (sans paramètres),
+                parametres (filtres à garder dans les liens)
+#}
+{% if nombre_pages > 1 %}
+    <nav class="pagination" aria-label="Pages de résultats">
+        <ul class="pagination__list">
+            {% if page > 1 %}
+                <li><a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: page - 1})|url_encode }}" aria-label="Page précédente">‹</a></li>
+            {% endif %}
+
+            {% for numero in 1..nombre_pages %}
+                <li>
+                    <a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: numero})|url_encode }}"
+                       {% if numero == page %}aria-current="page"{% endif %} aria-label="Page {{ numero }}">{{ numero }}</a>
+                </li>
+            {% endfor %}
+
+            {% if page < nombre_pages %}
+                <li><a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: page + 1})|url_encode }}" aria-label="Page suivante">›</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

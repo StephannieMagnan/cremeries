@@ -78,7 +78,7 @@ class AccountController extends Controller
             'birth_date'  => $donnees['birth_date'] ?? null,
         ]);
 
-        // Le nom affiché dans l'en-tête suit la modification
+        // Le nom affiché dans suit la modification
         $_SESSION['utilisateur']['first_name'] = trim($donnees['first_name']);
         $_SESSION['utilisateur']['last_name'] = trim($donnees['last_name']);
 
@@ -120,26 +120,6 @@ class AccountController extends Controller
             ->regle(fn ($id) => $this->villeDansProvince((int) $id, (int) ($donnees['province_id'] ?? 0)), 'Choisissez une ville de la province sélectionnée.');
 
         return $validateur->erreurs();
-    }
-
-    /**
-     * Vrai si la ville existe et appartient à la province choisie.
-     */
-    private function villeDansProvince(int $villeId, int $provinceId): bool
-    {
-        $ville = (new City())->selectId($villeId);
-
-        return $ville !== false && (int) $ville['province_id'] === $provinceId;
-    }
-
-    /**
-     * h1x2y3 devient H1X 2Y3.
-     */
-    private function normaliserCodePostal(string $code): ?string
-    {
-        $code = strtoupper(preg_replace('/\s+/', '', $code));
-
-        return $code === '' ? null : substr($code, 0, 3) . ' ' . substr($code, 3);
     }
 
     private function afficherFormulaire(array $client, array $erreurs = []): void

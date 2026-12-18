@@ -1,0 +1,70 @@
+{#
+    Accueil : recherche à gauche, cartes des crèmeries à droite, pagination.
+    La recherche fonctionne sans JavaScript (formulaire GET).
+    Les filtres sans rechargement (/api/stores) seront ajoutés au sprint 3.
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Accueil{% endblock %}
+
+{% block contenu %}
+    <section class="hero" aria-labelledby="titre-accueil">
+        <div>
+            <h1 id="titre-accueil">Trouve ta prochaine <span>boule</span> préférée</h1>
+            <p class="subtitle">Des crèmeries indépendantes de partout au Canada, faites avec amour et beaucoup de vermicelles.</p>
+        </div>
+    </section>
+
+    <div class="directory">
+        <search class="search-panel" aria-labelledby="titre-recherche">
+            <h2 class="search-panel__title" id="titre-recherche">Trouver une crèmerie</h2>
+
+            <form action="{{ base }}/" method="get">
+                <div class="search-panel__fields">
+                    <div class="field">
+                        <label class="field__label" for="q">Nom de la crèmerie</label>
+                        <input class="field__input" type="search" id="q" name="q" maxlength="100" placeholder="Ex. : Gelato" value="{{ filtres.q }}">
+                    </div>
+
+                    <div class="field">
+                        <label class="field__label" for="province_id">Province</label>
+                        <select class="field__input" id="province_id" name="province_id">
+                            <option value="">Toutes</option>
+                            {% for province in provinces %}
+                                <option value="{{ province.id }}" {% if province.id == filtres.province_id %}selected{% endif %}>{{ province.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="search-panel__actions u-mt-4">
+                    <button class="btn btn--primary" type="submit">Rechercher</button>
+                    <a class="btn btn--secondary" href="{{ base }}/">Effacer</a>
+                </div>
+            </form>
+        </search>
+
+        <section aria-labelledby="titre-resultats">
+            <div class="results-bar">
+                <h2 id="titre-resultats" class="visually-hidden">Résultats</h2>
+                <p role="status">{{ total }} crèmerie{{ total > 1 ? 's' }} trouvée{{ total > 1 ? 's' }}</p>
+            </div>
+
+            {% if shops is empty %}
+                <div class="empty-state">
+                    <span class="empty-state__icon" aria-hidden="true">🍦</span>
+                    <p><strong>Aucune crèmerie ne correspond à ta recherche.</strong></p>
+                    <a class="btn btn--secondary" href="{{ base }}/">Voir toutes les crèmeries</a>
+                </div>
+            {% else %}
+                <ul class="shop-list">
+                    {% for shop in shops %}
+                        <li>{% include 'partials/carte-cremerie.php.twig' with {shop: shop} %}</li>
+                    {% endfor %}
+                </ul>
+
+                {% include 'partials/pagination.php.twig' with {adresse: base ~ '/'} %}
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

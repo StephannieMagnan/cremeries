@@ -47,8 +47,10 @@
     </header>
 
     <main class="container">
+        {# types de message : succes, avertissement ou erreur #}
+        {% set classes_alerte = {succes: 'success', avertissement: 'warning', erreur: 'error'} %}
         {% for message in messages %}
-            <div class="alert alert--{{ message.type == 'succes' ? 'success' : 'error' }} u-mb-4" role="{{ message.type == 'succes' ? 'status' : 'alert' }}">
+            <div class="alert alert--{{ classes_alerte[message.type]|default('error') }} u-mb-4" role="{{ message.type == 'succes' ? 'status' : 'alert' }}">
                 <p>{{ message.texte }}</p>
             </div>
         {% endfor %}

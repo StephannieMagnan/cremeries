@@ -1,0 +1,32 @@
+{#
+    Champs d'un produit (ajout et modification).
+    Variables : produit, erreurs, action, bouton
+#}
+{% import 'partials/formulaire.php.twig' as champ %}
+
+<form class="form" action="{{ base }}{{ action }}" method="post" data-valider novalidate>
+    <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+
+    {% if erreurs is not empty %}
+        <div class="alert alert--error" role="alert"><p>Le produit n'a pas été enregistré. Corrigez les champs indiqués.</p></div>
+    {% endif %}
+
+    <div class="field{{ champ.classe(erreurs, 'name') }}">
+        <label class="field__label" for="name">Nom du produit</label>
+        <input class="field__input" id="name" name="name" required maxlength="100" placeholder="Ex. : Sorbet framboise — 1 boule"
+               value="{{ produit.name|default('') }}"{{ champ.attributs(erreurs, 'name') }}>
+        {{ champ.erreur(erreurs, 'name') }}
+    </div>
+
+    <div class="field{{ champ.classe(erreurs, 'price') }}">
+        <label class="field__label" for="price">Prix ($)</label>
+        <input class="field__input" type="number" id="price" name="price" required min="0" max="9999.99" step="0.01" inputmode="decimal" placeholder="4.75"
+               value="{{ produit.price|default('') }}"{{ champ.attributs(erreurs, 'price') }}>
+        {{ champ.erreur(erreurs, 'price') }}
+    </div>
+
+    <div class="actions">
+        <button class="btn btn--primary" type="submit">{{ bouton }}</button>
+        {% if annuler is defined %}<a class="btn btn--secondary" href="{{ annuler }}">Annuler</a>{% endif %}
+    </div>
+</form>

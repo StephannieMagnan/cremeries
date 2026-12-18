@@ -1,0 +1,120 @@
+{#
+    Formulaire d'ajout (POST /shops/create) et de modification (POST /shops/{id}/edit) d'une crèmerie.
+    Images : un seul champ au départ, jusqu'à 3 avec JavaScript (images.js).
+    Sans JavaScript, 3 champs sont affichés.
+#}
+{% extends 'layout.php.twig' %}
+{% import 'partials/formulaire.php.twig' as champ %}
+
+{% set titre_page = modifier ? 'Modifier ' ~ shop.name : 'Ajouter une crèmerie' %}
+{% set action = modifier ? '/shops/' ~ shop.id ~ '/edit' : '/shops/create' %}
+{% set images = shop.images is empty ? [''] : shop.images %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a href="{{ base }}/shops/owned">Mes crèmeries</a></li>
+            <li aria-current="page">{{ modifier ? 'Modifier' : 'Ajouter' }}</li>
+        </ol>
+    </nav>
+
+    <h1>{{ titre_page }}</h1>
+
+    <form class="form panel" action="{{ base }}{{ action }}" method="post" data-valider novalidate>
+        <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
+
+        {% if erreurs is not empty %}
+            <div class="alert alert--error" role="alert"><p>La crèmerie n'a pas été enregistrée. Corrigez les champs indiqués.</p></div>
+        {% endif %}
+
+        <div class="field{{ champ.classe(erreurs, 'name') }}">
+            <label class="field__label" for="name">Nom de la crèmerie</label>
+            <input class="field__input" id="name" name="name" required maxlength="100"
+                   value="{{ shop.name }}"{{ champ.attributs(erreurs, 'name') }}>
+            {{ champ.erreur(erreurs, 'name') }}
+        </div>
+
+        <div class="field{{ champ.classe(erreurs, 'description') }}">
+            <label class="field__label" for="description">Description <span class="field__hint">(facultatif)</span></label>
+            <textarea class="field__input" id="description" name="description" rows="4" maxlength="1000"{{ champ.attributs(erreurs, 'description') }}>{{ shop.description }}</textarea>
+            {{ champ.erreur(erreurs, 'description') }}
+        </div>
+
+        <div class="field{{ champ.classe(erreurs, 'address') }}">
+            <label class="field__label" for="address">Adresse</label>
+            <input class="field__input" id="address" name="address" required maxlength="255" autocomplete="street-address"
+                   value="{{ shop.address }}"{{ champ.attributs(erreurs, 'address') }}>
+            {{ champ.erreur(erreurs, 'address') }}
+        </div>
+
+        <div class="form__row">
+            <div class="field{{ champ.classe(erreurs, 'province_id') }}">
+                <label class="field__label" for="province_id">Province</label>
+                <select class="field__input" id="province_id" name="province_id" required data-villes="city_id"{{ champ.attributs(erreurs, 'province_id') }}>
+                    <option value="">Choisir…</option>
+                    {% for province in provinces %}
+                        <option value="{{ province.id }}" {% if province.id == shop.province_id|default(0) %}selected{% endif %}>{{ province.name }}</option>
+                    {% endfor %}
+                </select>
+                {{ champ.erreur(erreurs, 'province_id') }}
+            </div>
+
+            <div class="field{{ champ.classe(erreurs, 'city_id') }}">
+                <label class="field__label" for="city_id">Ville</label>
+                <select class="field__input" id="city_id" name="city_id" required{{ champ.attributs(erreurs, 'city_id') }}>
+                    <option value="">Choisir…</option>
+                    {% for ville in villes %}
+                        <option value="{{ ville.id }}" {% if ville.id == shop.city_id|default(0) %}selected{% endif %}>{{ ville.name }}</option>
+                    {% endfor %}
+                </select>
+                {{ champ.erreur(erreurs, 'city_id') }}
+                <noscript><span class="field__hint">Choisissez la province, enregistrez, puis choisissez la ville.</span></noscript>
+            </div>
+        </div>
+
+        <div class="form__row">
+            <div class="field{{ champ.classe(erreurs, 'postal_code') }}">
+                <label class="field__label" for="postal_code">Code postal</label>
+                <input class="field__input" id="postal_code" name="postal_code" required maxlength="7" placeholder="H1X 2Y3" autocomplete="postal-code"
+                       pattern="[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d" data-message-pattern="Le code postal doit avoir le format A1A 1A1."
+                       value="{{ shop.postal_code }}"{{ champ.attributs(erreurs, 'postal_code') }}>
+                {{ champ.erreur(erreurs, 'postal_code') }}
+            </div>
+        </div>
+
+        <fieldset class="field fieldset-reset{{ champ.classe(erreurs, 'images') }}" data-images="{{ max_images }}">
+            <legend class="field__label">Images (de 1 à {{ max_images }})</legend>
+            {{ champ.erreur(erreurs, 'images') }}
+
+            <div class="image-fields">
+                {# Sans JavaScript : tous les champs sont affichés (les vides sont ignorés par le serveur) #}
+                {% for numero in 1..max_images %}
+                    {% set url = images[numero - 1]|default('') %}
+                    <div class="image-field" {% if numero > 1 and url == '' %}data-vide{% endif %}>
+                        <div class="field">
+                            <label class="field__label" for="image_{{ numero }}">Adresse de l'image {{ numero }}</label>
+                            <input class="field__input" type="url" id="image_{{ numero }}" name="images[]" maxlength="500"
+                                   placeholder="https://…" value="{{ url }}" {% if numero == 1 %}required{% endif %}>
+                        </div>
+                        <div class="image-field__preview" aria-live="polite">
+                            {% if url %}<img src="{{ url }}" alt="Aperçu de l'image {{ numero }}">{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </fieldset>
+
+        <div class="search-panel__actions">
+            <button class="btn btn--primary" type="submit">{{ modifier ? 'Enregistrer' : 'Ajouter la crèmerie' }}</button>
+            <a class="btn btn--secondary" href="{{ base }}/shops/owned">Annuler</a>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ base }}/js/validation.js" defer></script>
+    <script src="{{ base }}/js/villes.js" defer></script>
+    <script src="{{ base }}/js/images.js" defer></script>
+{% endblock %}

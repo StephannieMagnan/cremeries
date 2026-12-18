@@ -24,6 +24,8 @@
         --color-error-bg: #4A1F22;
         --color-success: #7FE0A3;
         --color-success-bg: #1E3A2A;
+        --color-warning: #FFC56B;
+        --color-warning-bg: #3A3220;
         --color-focus: #B79CFF;
     }
 }
@@ -49,5 +51,7 @@
     --color-error-bg: #4A1F22;
     --color-success: #7FE0A3;
     --color-success-bg: #1E3A2A;
+    --color-warning: #FFC56B;
+    --color-warning-bg: #3A3220;
     --color-focus: #B79CFF;
 }

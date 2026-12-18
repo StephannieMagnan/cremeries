@@ -2,8 +2,8 @@
 -- La Tournée des crèmeries — base de données et données de démonstration
 -- MySQL 8.0.16+ (pour les contraintes CHECK), moteur InnoDB, utf8mb4
 --
--- Sur N0C, la base est créée dans le panneau d'hébergement :
--- retirer les trois lignes DROP / CREATE / USE ci-dessous avant l'importation.
+-- Version locale (XAMPP) : crée la base cremeries.
+-- Sur N0C, importer plutôt cremeries_n0c.sql (sans DROP / CREATE / USE).
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -68,10 +68,10 @@ CREATE TABLE customer_profiles (
     id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id     INT UNSIGNED NOT NULL,
     city_id     INT UNSIGNED NULL,
-    phone       VARCHAR(20)  NULL,
+    phone       VARCHAR(20)  NOT NULL,
     address     VARCHAR(255) NULL,
     postal_code CHAR(7)      NULL,
-    birth_date  DATE         NULL,
+    birth_date  DATE         NOT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_customer_profiles_user (user_id),
     CONSTRAINT fk_customer_profiles_users
@@ -337,7 +337,27 @@ INSERT INTO products (id, shop_id, name, price) VALUES
     (3, 11, 'Cornet gaufré maison', 1.25),
     (4, 3, 'Molle trempée au chocolat', 5.25),
     (5, 3, 'Sorbet aux bleuets — 1 boule', 4.50),
-    (6, 4, 'Coupe glacée garnie', 8.95);
+    (6, 4, 'Coupe glacée garnie', 8.95),
+    (7, 1, 'Cornet 1 boule', 4.50),
+    (8, 1, 'Coupe 2 boules', 6.75),
+    (9, 2, 'Molle vanille-chocolat', 4.25),
+    (10, 2, 'Lait frappé fraise', 6.50),
+    (11, 5, 'Cornet 1 boule', 5.00),
+    (12, 5, 'Sandwich à la crème glacée', 6.25),
+    (13, 6, 'Cornet 1 boule', 4.75),
+    (14, 6, 'Pinte à emporter', 11.00),
+    (15, 7, 'Cornet 1 boule', 4.95),
+    (16, 7, 'Coupe 2 boules', 7.25),
+    (17, 8, 'Gelato 1 boule', 5.25),
+    (18, 8, 'Affogato', 6.95),
+    (19, 9, 'Cornet 1 boule', 4.75),
+    (20, 9, 'Pinte à emporter', 10.50),
+    (21, 10, 'Gelato 2 boules', 6.95),
+    (22, 10, 'Sorbet 1 boule', 4.50),
+    (23, 12, 'Cornet 1 boule', 4.25),
+    (24, 12, 'Coupe 2 boules', 6.50),
+    (25, 13, 'Cornet 1 boule', 4.50),
+    (26, 13, 'Gâteau glacé (part)', 7.25);
 
 INSERT INTO orders (id, user_id, status_id, order_number, created_at) VALUES
     (1, 2, 1, 'CMD-2026-0042', '2026-08-18 15:32:00'),

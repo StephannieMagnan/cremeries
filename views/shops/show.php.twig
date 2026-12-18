@@ -1,0 +1,66 @@
+{#
+    Fiche détaillée d'une crèmerie (GET /shops/{id}) : carte de la crèmerie (la même que sur l'accueil),
+    photos et avis (devis, section 6.1).
+
+    Disposition, de haut en bas :
+    1. la carte, sur toute la largeur (boutons Modifier, Produits et Supprimer pour son administrateur) ;
+    2. les photos (1 à 3), côte à côte ;
+    3. les avis : la liste des avis et l'encadré « Donner mon avis » sur la même ligne en bureau.
+    La liste des avis et le formulaire sans rechargement arrivent au sprint 3.
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}{{ shop.name }}{% endblock %}
+
+{% block contenu %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a href="{{ base }}/">Accueil</a></li>
+            <li aria-current="page">{{ shop.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="shop-page">
+        {% include 'partials/carte-cremerie.php.twig' with {shop: shop, fiche: true, proprietaire: proprietaire} %}
+
+        <div class="gallery gallery--{{ images|length }}">
+            {% for image in images %}
+                <img src="{{ image.image_url }}" alt="{{ shop.name }} — photo {{ loop.index }}" width="400" height="300" {% if not loop.first %}loading="lazy"{% endif %}>
+            {% else %}
+                <div class="gallery__empty" aria-hidden="true"></div>
+            {% endfor %}
+        </div>
+
+        <section aria-labelledby="titre-avis">
+            <h2 id="titre-avis">Avis des clients</h2>
+
+            {# Formulaire d'avis : réservé aux clients et aux visiteurs (invités à se connecter) #}
+            {% set encadre_avis = not utilisateur or utilisateur.role == 'client' %}
+
+            <div class="reviews{{ encadre_avis ? ' reviews--avec-formulaire' }}">
+                <div class="empty-state">
+                    <span class="empty-state__icon" aria-hidden="true">💬</span>
+                    <p>Aucun avis pour l'instant.</p>
+                </div>
+
+                {% if encadre_avis %}
+                    <section class="review-box" aria-labelledby="titre-donner-avis">
+                        <h3 class="review-box__title" id="titre-donner-avis">Donner mon avis</h3>
+                        {% if utilisateur %}
+                            <p class="u-m-0">Le formulaire d'avis sera bientôt disponible.</p>
+                        {% else %}
+                            <p class="u-m-0">Connectez-vous pour donner votre avis sur cette crèmerie.</p>
+                            <a class="btn btn--primary" href="{{ base }}/login">Se connecter</a>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    {% if proprietaire %}
+        <script src="{{ base }}/js/confirmation.js" defer></script>
+    {% endif %}
+{% endblock %}
