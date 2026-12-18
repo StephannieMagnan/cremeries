@@ -1,0 +1,6 @@
+{#
+    Étoiles d'une note.
+    Variable : etoiles (nombre entier de 0 à 5)
+    Les étoiles vides sont pâles. recherche.js et avis.js produisent le même balisage.
+#}
+<span class="rating__stars" aria-hidden="true">{{ '★★★★★'|slice(0, etoiles) }}<span class="rating__stars-empty">{{ '★★★★★'|slice(0, 5 - etoiles) }}</span></span>

@@ -1,0 +1,16 @@
+{#
+    Un avis dans la liste de la fiche.
+    Variable : avis (author, rating, comment, created_at)
+#}
+<li class="review">
+    <article>
+        <header class="review__header">
+            <p class="review__author">{{ avis.author }}</p>
+            <p class="rating review__rating" aria-label="Note de {{ avis.rating }} sur 5">
+                {% include 'partials/etoiles.php.twig' with {etoiles: avis.rating} only %}
+            </p>
+            <time class="review__date" datetime="{{ avis.created_at|date('Y-m-d') }}">{{ avis.created_at|date('d/m/Y') }}</time>
+        </header>
+        <p class="review__comment">{{ avis.comment }}</p>
+    </article>
+</li>
