@@ -4,6 +4,8 @@
  * S'applique aux formulaires qui ont l'attribut data-valider.
  * Utilise les règles déjà écrites dans le HTML (required, type="email",
  * minlength, maxlength, pattern, max) et data-identique.
+ * Un groupe de boutons radio (ex. la note d'un avis) est validé comme un seul champ :
+ * son libellé est la légende du <fieldset> et son message est placé sous le groupe.
  *
  * Les messages s'affichent sous le champ concerné. Le formulaire n'est
  * pas envoyé tant qu'il reste une erreur. Le serveur valide de nouveau
@@ -13,9 +15,14 @@
     const formulaires = document.querySelectorAll("form[data-valider]");
 
     /**
-     * Libellé du champ.
+     * Libellé du champ (la légende du groupe pour un bouton radio).
      */
     function libelle(champ) {
+        if (champ.type === "radio") {
+            const legende = champ.closest("fieldset") && champ.closest("fieldset").querySelector("legend");
+            return legende ? legende.textContent.trim() : "Ce champ";
+        }
+
         const etiquette = document.querySelector('label[for="' + champ.id + '"]');
 
         if (!etiquette) {
@@ -31,6 +38,13 @@
     function messageErreur(champ) {
         const nom = libelle(champ);
         const valeur = champ.value.trim();
+
+        // Groupe de boutons radio : une option doit être cochée si le groupe est obligatoire
+        if (champ.type === "radio") {
+            const coche = champ.form.querySelector('input[name="' + champ.name + '"]:checked');
+            const message = champ.dataset.messageRequis || "Choisissez une option pour le champ « " + nom + " ».";
+            return champ.required && !coche ? message : "";
+        }
 
         if (champ.dataset.identique) {
             const autre = document.getElementById(champ.dataset.identique);
@@ -61,9 +75,6 @@
         if (champ.validity.typeMismatch && champ.type === "email") {
             return "Entrez une adresse valide, par exemple nom@domaine.ca.";
         }
-        if (champ.validity.typeMismatch && champ.type === "url") {
-            return "Entrez une adresse complète, par exemple https://www.exemple.com/image.jpg.";
-        }
         if (champ.validity.rangeUnderflow) {
             return "Le champ « " + nom + " » doit être de " + champ.min + " ou plus.";
         }
@@ -80,7 +91,9 @@
             return champ.dataset.messagePattern || "Le champ « " + nom + " » n'a pas le bon format.";
         }
         if (champ.validity.rangeOverflow) {
-            return "Le champ « " + nom + " » ne peut pas être dans le futur.";
+            return champ.type === "date"
+                ? "Le champ « " + nom + " » ne peut pas être dans le futur."
+                : "Le champ « " + nom + " » doit être de " + champ.max + " ou moins.";
         }
         if (champ.validity.badInput) {
             return "Le champ « " + nom + " » n'est pas valide.";
@@ -94,12 +107,19 @@
      */
     function afficherErreur(champ, message) {
         const bloc = champ.closest(".field");
-        const idErreur = "erreur-" + champ.id;
+        const idErreur = "erreur-" + (champ.type === "radio" ? champ.name : champ.id);
         let erreur = document.getElementById(idErreur);
+
+        // Tous les boutons du groupe reçoivent les attributs
+        const cibles = champ.type === "radio"
+            ? Array.from(champ.form.querySelectorAll('input[name="' + champ.name + '"]'))
+            : [champ];
 
         if (message === "") {
             bloc.classList.remove("field--invalid");
-            champ.removeAttribute("aria-invalid");
+            cibles.forEach(function (cible) {
+                cible.removeAttribute("aria-invalid");
+            });
             if (erreur) {
                 erreur.remove();
             }
@@ -115,14 +135,17 @@
 
         erreur.textContent = message;
         bloc.classList.add("field--invalid");
-        champ.setAttribute("aria-invalid", "true");
 
-        // Le lecteur d'écran annonce le message avec le champ
-        const decrit = (champ.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
-        if (!decrit.includes(idErreur)) {
-            decrit.push(idErreur);
-            champ.setAttribute("aria-describedby", decrit.join(" "));
-        }
+        cibles.forEach(function (cible) {
+            cible.setAttribute("aria-invalid", "true");
+
+            // Le lecteur d'écran annonce le message avec le champ
+            const decrit = (cible.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+            if (!decrit.includes(idErreur)) {
+                decrit.push(idErreur);
+                cible.setAttribute("aria-describedby", decrit.join(" "));
+            }
+        });
     }
 
     /**
@@ -140,7 +163,20 @@
      * les champs ajoutés par JavaScript sont inclus.
      */
     function champsDuFormulaire(formulaire) {
-        return formulaire.querySelectorAll("input:not([type=hidden]):not([disabled]), select, textarea");
+        const champs = formulaire.querySelectorAll("input:not([type=hidden]):not([disabled]), select, textarea");
+        const groupesVus = [];
+
+        // Un seul bouton par groupe radio
+        return Array.from(champs).filter(function (champ) {
+            if (champ.type !== "radio") {
+                return true;
+            }
+            if (groupesVus.includes(champ.name)) {
+                return false;
+            }
+            groupesVus.push(champ.name);
+            return true;
+        });
     }
 
     /**
@@ -150,8 +186,13 @@
         return element.matches("input:not([type=hidden]):not([disabled]), select, textarea");
     }
 
+    /**
+     * Affiche sous un champ un message reçu du serveur.
+     */
+    window.afficherErreurChamp = afficherErreur;
+
     formulaires.forEach(function (formulaire) {
-        // Vérification quand on quitte un champ (délégation : fonctionne aussi pour les champs ajoutés)
+        // Vérification quand on quitte un champ.
         formulaire.addEventListener("focusout", function (evenement) {
             if (estUnChamp(evenement.target)) {
                 validerChamp(evenement.target);

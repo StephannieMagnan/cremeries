@@ -58,31 +58,7 @@
                     </div>
                 </div>
 
-                <div class="field{{ champ.classe(erreurs, 'password') }}">
-                    <label class="field__label" for="password">Mot de passe</label>
-                    <div class="password-field">
-                        <input class="field__input" type="password" id="password" name="password" autocomplete="new-password" required
-                               minlength="8" maxlength="72" data-regles="regles-mdp" aria-describedby="regles-mdp{{ erreurs.password is defined ? ' erreur-password' }}"
-                               {%- if erreurs.password is defined %} aria-invalid="true"{% endif %}>
-                        <button class="password-field__toggle" type="button" aria-controls="password" aria-pressed="false" hidden>Afficher</button>
-                    </div>
-                    <ul class="password-rules" id="regles-mdp" aria-live="polite">
-                        {% for critere in criteres %}
-                            <li data-critere="{{ critere.cle }}">{{ critere.libelle }}</li>
-                        {% endfor %}
-                    </ul>
-                    {{ champ.erreur(erreurs, 'password') }}
-                </div>
-
-                <div class="field{{ champ.classe(erreurs, 'password_confirm') }}">
-                    <label class="field__label" for="password_confirm">Confirmer le mot de passe</label>
-                    <div class="password-field">
-                        <input class="field__input" type="password" id="password_confirm" name="password_confirm" autocomplete="new-password" required
-                               data-identique="password" data-message-identique="Les mots de passe ne correspondent pas."{{ champ.attributs(erreurs, 'password_confirm') }}>
-                        <button class="password-field__toggle" type="button" aria-controls="password_confirm" aria-pressed="false" hidden>Afficher</button>
-                    </div>
-                    {{ champ.erreur(erreurs, 'password_confirm') }}
-                </div>
+                {% include 'partials/champs-mot-de-passe.php.twig' %}
 
                 <button class="btn btn--primary" type="submit">Créer mon compte</button>
             </form>

@@ -1,6 +1,6 @@
 {#
     Gabarit commun à toutes les pages : en-tête, navigation, messages et pied de page.
-    Chaque vue remplit le bloc contenu..
+    Chaque vue remplit le bloc contenu et, au besoin, le bloc scripts.
 #}
 <!DOCTYPE html>
 <html lang="fr-CA">
@@ -8,6 +8,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block titre %}{% endblock %} — {{ nom_site }}</title>
+    {# Icône de l'onglet : un cornet aux couleurs du site #}
+    <link rel="icon" href="{{ base }}/images/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ base }}/images/apple-touch-icon.png">
+    {# Jeton envoyé par les appels fetch() qui modifient des données (favoris, avis) #}
+    <meta name="jeton-csrf" content="{{ jeton_csrf }}">
+    {# Chargé avant l'affichage : applique le thème choisi sans clignotement #}
+    <script src="{{ base }}/js/theme.js"></script>
     <link rel="stylesheet" href="{{ base }}/css/main.css">
 </head>
 <body data-base="{{ base }}">
@@ -26,7 +33,11 @@
                     <li><a class="main-nav__link" href="{{ base }}/" {% if menu == 'accueil' %}aria-current="page"{% endif %}>Accueil</a></li>
 
                     {% if utilisateur %}
-                        <li><a class="main-nav__link" href="{{ base }}/shops/favorites" {% if menu == 'favorites' %}aria-current="page"{% endif %}>Mes favoris</a></li>
+                        {% if utilisateur.role == 'superadmin' %}
+                            <li><a class="main-nav__link" href="{{ base }}/admin/users" {% if menu == 'users' %}aria-current="page"{% endif %}>Utilisateurs</a></li>
+                        {% else %}
+                            <li><a class="main-nav__link" href="{{ base }}/shops/favorites" {% if menu == 'favorites' %}aria-current="page"{% endif %}>Mes favoris</a></li>
+                        {% endif %}
                         {% if utilisateur.role == 'admin' %}
                             <li><a class="main-nav__link" href="{{ base }}/shops/owned" {% if menu == 'owned' %}aria-current="page"{% endif %}>Mes crèmeries</a></li>
                         {% endif %}
@@ -41,6 +52,14 @@
                         <li><a class="main-nav__link" href="{{ base }}/login" {% if menu == 'login' %}aria-current="page"{% endif %}>Connexion</a></li>
                         <li><a class="main-nav__link" href="{{ base }}/register" {% if menu == 'register' %}aria-current="page"{% endif %}>Créer un compte</a></li>
                     {% endif %}
+
+                    {# Bouton du thème : affiché par theme.js (il ne fonctionne qu'avec JavaScript) #}
+                    <li>
+                        <button class="theme-toggle" type="button" data-bouton-theme hidden>
+                            <span class="theme-toggle__icone" aria-hidden="true"></span>
+                            <span class="theme-toggle__texte"></span>
+                        </button>
+                    </li>
                 </ul>
             </nav>
         </div>
@@ -64,6 +83,10 @@
         </div>
     </footer>
 
+    {# Messages des actions faites sans rechargement (favoris, avis) #}
+    <div class="toasts" data-messages aria-live="polite"></div>
+
+    <script src="{{ base }}/js/outils.js" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

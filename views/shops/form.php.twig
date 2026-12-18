@@ -1,14 +1,18 @@
 {#
     Formulaire d'ajout (POST /shops/create) et de modification (POST /shops/{id}/edit) d'une crèmerie.
-    Images : un seul champ au départ, jusqu'à 3 avec JavaScript (images.js).
-    Sans JavaScript, 3 champs sont affichés.
+    Photos : fichiers téléversés.
+    Un seul champ au départ, jusqu'à 3 avec JavaScript.
+    En modification, chaque champ montre sa photo actuelle : choisir un fichier la remplace,
+    retirer le champ la supprime. Sans JavaScript, 3 champs sont affichés.
+    Position : geocodage.js demande les coordonnées de l'adresse à une API (Nominatim)
+    et les place dans les champs cachés latitude et longitude (tri par proximité).
 #}
 {% extends 'layout.php.twig' %}
 {% import 'partials/formulaire.php.twig' as champ %}
 
 {% set titre_page = modifier ? 'Modifier ' ~ shop.name : 'Ajouter une crèmerie' %}
 {% set action = modifier ? '/shops/' ~ shop.id ~ '/edit' : '/shops/create' %}
-{% set images = shop.images is empty ? [''] : shop.images %}
+{% set images = shop.images|default([]) %}
 
 {% block titre %}{{ titre_page }}{% endblock %}
 
@@ -22,7 +26,7 @@
 
     <h1>{{ titre_page }}</h1>
 
-    <form class="form panel" action="{{ base }}{{ action }}" method="post" data-valider novalidate>
+    <form class="form panel" action="{{ base }}{{ action }}" method="post" enctype="multipart/form-data" data-valider novalidate>
         <input type="hidden" name="jeton_csrf" value="{{ jeton_csrf }}">
 
         {% if erreurs is not empty %}
@@ -84,22 +88,34 @@
             </div>
         </div>
 
-        <fieldset class="field fieldset-reset{{ champ.classe(erreurs, 'images') }}" data-images="{{ max_images }}">
-            <legend class="field__label">Images (de 1 à {{ max_images }})</legend>
+        {# Position de la crèmerie, remplie par geocodage.js à partir de l'adresse #}
+        <input type="hidden" id="latitude" name="latitude" value="{{ shop.latitude }}">
+        <input type="hidden" id="longitude" name="longitude" value="{{ shop.longitude }}">
+        <p class="field__hint u-mb-4" role="status" data-statut-position hidden></p>
+        {{ champ.erreur(erreurs, 'latitude') }}
+
+        <fieldset class="field fieldset-reset{{ champ.classe(erreurs, 'images') }}" data-images="{{ max_images }}"
+                  data-taille-max="{{ taille_max }}" data-types="{{ types|join(',') }}">
+            <legend class="field__label">Photos (de 1 à {{ max_images }})</legend>
+            <p class="field__hint u-m-0">JPG, PNG ou WebP, {{ (taille_max / 1048576)|round }} Mo au plus par photo. La première photo sert de vignette.</p>
             {{ champ.erreur(erreurs, 'images') }}
 
             <div class="image-fields">
-                {# Sans JavaScript : tous les champs sont affichés (les vides sont ignorés par le serveur) #}
+                {# Sans JavaScript : tous les champs sont affichés (les champs vides sont ignorés par le serveur) #}
                 {% for numero in 1..max_images %}
-                    {% set url = images[numero - 1]|default('') %}
-                    <div class="image-field" {% if numero > 1 and url == '' %}data-vide{% endif %}>
+                    {% set actuelle = images[numero - 1]|default('') %}
+                    <div class="image-field" {% if numero > 1 and actuelle == '' %}data-vide{% endif %}>
                         <div class="field">
-                            <label class="field__label" for="image_{{ numero }}">Adresse de l'image {{ numero }}</label>
-                            <input class="field__input" type="url" id="image_{{ numero }}" name="images[]" maxlength="500"
-                                   placeholder="https://…" value="{{ url }}" {% if numero == 1 %}required{% endif %}>
+                            <label class="field__label" for="image_{{ numero }}">
+                                {{ actuelle ? 'Remplacer la photo ' ~ numero : 'Photo ' ~ numero }}
+                            </label>
+                            <input class="field__input" type="file" id="image_{{ numero }}" name="images[]"
+                                   accept="{{ types|join(',') }}" {% if numero == 1 and actuelle == '' %}required{% endif %}>
+                            {# Photo enregistrée de ce champ : gardée si aucun fichier n'est choisi #}
+                            <input type="hidden" name="images_actuelles[]" value="{{ actuelle }}">
                         </div>
                         <div class="image-field__preview" aria-live="polite">
-                            {% if url %}<img src="{{ url }}" alt="Aperçu de l'image {{ numero }}">{% endif %}
+                            {% if actuelle %}<img src="{{ image_url(actuelle) }}" alt="Photo {{ numero }} actuelle">{% endif %}
                         </div>
                     </div>
                 {% endfor %}
@@ -117,4 +133,5 @@
     <script src="{{ base }}/js/validation.js" defer></script>
     <script src="{{ base }}/js/villes.js" defer></script>
     <script src="{{ base }}/js/images.js" defer></script>
+    <script src="{{ base }}/js/geocodage.js" defer></script>
 {% endblock %}

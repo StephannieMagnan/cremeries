@@ -1,24 +1,27 @@
 {#
     Pagination.
     Variables : page (page courante), nombre_pages, adresse (sans paramètres),
-                parametres (filtres à garder dans les liens)
+                parametres (filtres à garder dans les liens),
+                ancre (facultatif, ex. #titre-avis : la page s'ouvre à cet endroit),
+                libelle (facultatif, nom de la navigation pour les lecteurs d'écran)
 #}
+{% set ancre = ancre|default('') %}
 {% if nombre_pages > 1 %}
-    <nav class="pagination" aria-label="Pages de résultats">
+    <nav class="pagination" aria-label="{{ libelle|default('Pages de résultats') }}">
         <ul class="pagination__list">
             {% if page > 1 %}
-                <li><a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: page - 1})|url_encode }}" aria-label="Page précédente">‹</a></li>
+                <li><a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: page - 1})|url_encode }}{{ ancre }}" aria-label="Page précédente">‹</a></li>
             {% endif %}
 
             {% for numero in 1..nombre_pages %}
                 <li>
-                    <a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: numero})|url_encode }}"
+                    <a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: numero})|url_encode }}{{ ancre }}"
                        {% if numero == page %}aria-current="page"{% endif %} aria-label="Page {{ numero }}">{{ numero }}</a>
                 </li>
             {% endfor %}
 
             {% if page < nombre_pages %}
-                <li><a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: page + 1})|url_encode }}" aria-label="Page suivante">›</a></li>
+                <li><a class="pagination__link" href="{{ adresse }}?{{ parametres|merge({page: page + 1})|url_encode }}{{ ancre }}" aria-label="Page suivante">›</a></li>
             {% endif %}
         </ul>
     </nav>

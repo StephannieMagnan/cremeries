@@ -28,6 +28,8 @@ class View
     {
         http_response_code($code);
         header('Content-Type: application/json; charset=utf-8');
+        // Le navigateur ne doit jamais interpréter la réponse comme autre chose que du JSON
+        header('X-Content-Type-Options: nosniff');
 
         echo json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
@@ -39,6 +41,18 @@ class View
     {
         header('Location: ' . BASE . $adresse);
         exit;
+    }
+
+    /**
+     * Adresse d'une photo pour la page : le chemin enregistré dans la base, précédé du chemin de base du site.
+     */
+    public static function urlImage(?string $chemin): ?string
+    {
+        if ($chemin === null || $chemin === '') {
+            return null;
+        }
+
+        return BASE . '/' . $chemin;
     }
 
     /**
@@ -61,6 +75,16 @@ class View
             self::$twig->addGlobal('jeton_csrf', Session::jetonCsrf());
             self::$twig->addGlobal('annee', date('Y'));
             self::$twig->addGlobal('utilisateur', Auth::utilisateur());
+
+            // Adresse de la page (sans le chemin de base) : sert de « retour » aux formulaires des favoris
+            $adresse = $_SERVER['REQUEST_URI'] ?? '/';
+            if (BASE !== '' && str_starts_with($adresse, BASE)) {
+                $adresse = substr($adresse, strlen(BASE));
+            }
+            self::$twig->addGlobal('adresse_courante', $adresse === '' ? '/' : $adresse);
+
+            // {{ image_url(chemin) }} : adresse affichable d'une photo (Web ou téléversée)
+            self::$twig->addFunction(new \Twig\TwigFunction('image_url', [self::class, 'urlImage']));
         }
 
         // Les messages sont lus au dernier moment, puis retirés de la session

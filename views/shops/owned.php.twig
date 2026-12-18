@@ -21,9 +21,12 @@
     {% else %}
         <ul class="shop-list">
             {% for shop in shops %}
-                <li>{% include 'partials/carte-cremerie.php.twig' with {shop: shop} %}</li>
+                <li>{% include 'partials/carte-retournable.php.twig' with {shop: shop} %}</li>
             {% endfor %}
         </ul>
     {% endif %}
 {% endblock %}
 
+{% block scripts %}
+    <script src="{{ base }}/js/favoris.js" defer></script>
+{% endblock %}

@@ -55,6 +55,10 @@
     color-scheme: light dark;
 }
 
+/* Thème choisi avec le bouton de l'en-tête (theme.js) : les contrôles natifs suivent */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
 /* ==========================================================================
    Style de base
    ========================================================================== */
@@ -100,6 +104,11 @@ a:hover {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
     border-radius: var(--radius-s);
+}
+
+/* l'attribut hidden l'emporte sur display: flex ou grid des composants */
+[hidden] {
+    display: none !important;
 }
 
 .visually-hidden {
@@ -523,12 +532,27 @@ textarea.field__input {
     color: var(--color-warning);
 }
 
-.toast {
+/* Messages des actions sans rechargement (outils.js), empilés en bas de l'écran */
+.toasts {
     position: fixed;
     bottom: var(--space-4);
     left: 50%;
-    transform: translateX(-50%);
     z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: min(480px, calc(100% - 2 * var(--page-margin)));
+    transform: translateX(-50%);
+}
+
+.toast {
+    box-shadow: 0 6px 0 var(--color-border);
+    animation: apparition 0.2s ease-out;
+}
+
+@keyframes apparition {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
 }
 
 /* -- Étiquettes -- */
@@ -550,6 +574,22 @@ textarea.field__input {
     background-color: var(--color-error-bg);
     color: var(--color-error);
 }
+
+/* Rôles (gestion des comptes) : client en menthe (couleur de base), admin en citron, super admin en lavande */
+.tag--role-admin {
+    background-color: var(--color-card-lemon);
+}
+
+.tag--role-superadmin {
+    background-color: var(--color-card-lavender);
+}
+
+.tag--role-client,
+.tag--role-admin,
+.tag--role-superadmin {
+    white-space: nowrap;
+}
+
 
 /* -- Groupe de boutons -- */
 .actions {
@@ -646,6 +686,46 @@ textarea.field__input {
     font-size: 1.125rem;
 }
 
+.order-card {
+    position: relative;
+}
+
+.order-card:hover {
+    border-color: var(--color-primary);
+}
+
+.order-card__number a {
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 400;
+}
+
+/* toute la carte mène au détail, le lien reste le numéro */
+.order-card__number a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-m);
+}
+
+/* Détail d'une commande : date, statut et total */
+.order-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    margin: 0 0 var(--space-4);
+}
+
+.order-summary dt {
+    color: var(--color-text-muted);
+    font: 400 0.875rem/1.25rem var(--font-title);
+}
+
+.order-summary dd {
+    margin: 0;
+    font: 400 1.25rem/2rem var(--font-title);
+}
+
 .order-card__meta {
     margin: 0;
     color: var(--color-text-muted);
@@ -697,6 +777,84 @@ textarea.field__input {
     font-variant-numeric: tabular-nums;
 }
 
+/* Gestion des comptes : filtres et tableau */
+.users-filters {
+    display: grid;
+    gap: var(--space-3);
+    align-items: end;
+    margin-bottom: var(--space-4);
+}
+
+.table.users-table tbody th {
+    background-color: transparent;
+    white-space: nowrap;
+}
+
+.users-table td,
+.users-table th {
+    vertical-align: middle;
+}
+
+.users-table__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.users-table__actions .btn {
+    white-space: nowrap;
+}
+
+/* Mobile : chaque compte devient une carte, avec le nom de chaque valeur à gauche */
+@media (max-width: 779px) {
+    .users-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .users-table,
+    .users-table tbody,
+    .users-table tr {
+        display: block;
+    }
+
+    .users-table tr {
+        padding: var(--space-2) 0;
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .users-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table.users-table th,
+    .table.users-table td {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        border-bottom: 0;
+        text-align: right;
+        white-space: normal;
+    }
+
+    .users-table th::before,
+    .users-table td::before {
+        content: attr(data-label);
+        color: var(--color-text-muted);
+        font: 400 0.875rem/1.25rem var(--font-title);
+        text-align: left;
+    }
+
+    .users-table .users-table__actions {
+        justify-content: flex-end;
+    }
+}
+
 /* Note en étoiles */
 .rating {
     margin: 0;
@@ -711,6 +869,11 @@ textarea.field__input {
     letter-spacing: 2px;
 }
 
+/* étoiles vides : même symbole, pâle */
+.rating__stars-empty {
+    opacity: 0.3;
+}
+
 /* Cartes de crèmeries : une par rangée en mobile */
 .shop-list {
     display: grid;
@@ -721,23 +884,24 @@ textarea.field__input {
     list-style: none;
 }
 
-/* quatre saveurs qui alternent : framboise, menthe, citron, lavande */
-.shop-list > li:nth-child(4n + 1) .shop-card {
+/* quatre saveurs qui alternent : framboise, menthe, citron, lavande
+   (variables placées sur l'élément de liste : les deux faces de la carte retournable en héritent) */
+.shop-list > li:nth-child(4n + 1) {
     --card-tint: var(--color-card-pink);
     --card-stripe: var(--color-primary);
 }
 
-.shop-list > li:nth-child(4n + 2) .shop-card {
+.shop-list > li:nth-child(4n + 2) {
     --card-tint: var(--color-card-mint);
     --card-stripe: var(--color-accent);
 }
 
-.shop-list > li:nth-child(4n + 3) .shop-card {
+.shop-list > li:nth-child(4n + 3) {
     --card-tint: var(--color-card-lemon);
     --card-stripe: #E08700;
 }
 
-.shop-list > li:nth-child(4n + 4) .shop-card {
+.shop-list > li:nth-child(4n + 4) {
     --card-tint: var(--color-card-lavender);
     --card-stripe: var(--color-focus);
 }
@@ -851,6 +1015,155 @@ textarea.field__input {
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-pill);
     background-color: var(--color-surface);
+}
+
+/* Distance (tri par proximité) */
+.shop-card__distance {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    font: 400 0.875rem/1.25rem var(--font-title);
+}
+
+/* ------------------------------------------------------------
+   Carte retournable (accueil) : recto photo + nom, verso = la carte habituelle.
+   Les deux faces sont superposées dans la même case de grille : la carte prend
+   la hauteur de la plus grande face. Elle se retourne au survol et au focus.
+   ------------------------------------------------------------ */
+.shop-flip {
+    height: 100%;
+    perspective: 1200px;
+}
+
+.shop-flip__inner {
+    display: grid;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1.15);
+}
+
+.shop-flip__face {
+    grid-area: 1 / 1;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+/* le verso est déjà retourné : il apparaît quand la carte tourne */
+.shop-flip__back,
+.shop-flip__back:hover {
+    transform: rotateY(180deg);
+}
+
+.shop-flip__front {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    overflow: hidden;
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    border: 3px solid var(--color-surface);
+    border-radius: var(--radius-l);
+    background-color: var(--card-tint, var(--color-card-pink));
+    box-shadow: 0 6px 0 var(--card-stripe, var(--color-primary));
+    /* un clic pendant que la carte tourne va au verso (lien et cœur) */
+    pointer-events: none;
+}
+
+/* même bande rayée que la carte habituelle */
+.shop-flip__front::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background-image: repeating-linear-gradient(
+        -45deg,
+        var(--card-stripe, var(--color-primary)) 0 8px,
+        transparent 8px 16px
+    );
+}
+
+/* grande photo penchée, contour pointillé de la couleur de la carte */
+.shop-flip__photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 3px dashed var(--card-stripe, var(--color-primary));
+    border-radius: 20px;
+    background-color: var(--color-surface);
+    transform: rotate(-2deg);
+}
+
+/* note des avis sur le recto : même pastille blanche que sur le verso */
+.shop-flip__front .rating {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+}
+
+.shop-flip__photo--empty {
+    display: grid;
+    place-items: center;
+    font-size: 3rem;
+}
+
+.shop-flip__name {
+    margin: 0;
+    font-family: var(--font-brand);
+    font-size: 1.5rem;
+    line-height: 2rem;
+    text-align: center;
+    color: var(--color-text);
+}
+
+/* Survol (souris) ou focus (clavier) : après un court délai, la carte se retourne et se soulève un peu.
+   Le délai laisse le temps de voir la photo et les avis; en quittant la carte, elle revient tout de suite. */
+@media (hover: hover) {
+    .shop-flip:hover .shop-flip__inner,
+    .shop-flip:focus-within .shop-flip__inner {
+        transform: translateY(-4px) rotateY(180deg);
+        transition-delay: 0.6s;
+    }
+}
+
+/* Écran tactile : pas de survol, donc seulement le verso (la carte habituelle) */
+@media (hover: none) {
+    .shop-flip__front {
+        display: none;
+    }
+
+    .shop-flip__back,
+    .shop-flip__back:hover {
+        transform: none;
+    }
+}
+
+/* Le formulaire du cœur ne change pas la position du bouton */
+.favorite-form {
+    display: contents;
+}
+
+.favorite-btn:disabled {
+    cursor: progress;
+    opacity: 0.6;
+}
+
+/* Résultats en cours de chargement (recherche.js) */
+.results.is-loading [data-zone-resultats] {
+    opacity: 0.5;
+    transition: opacity 0.2s ease;
+}
+
+.results h2:focus {
+    outline: none;
+}
+
+[data-message-geo]:empty {
+    display: none;
 }
 
 /* Fiche (administrateur propriétaire) : boutons Modifier, Produits et Supprimer */
@@ -1098,6 +1411,11 @@ textarea.field__input {
     gap: var(--space-4);
 }
 
+/* les colonnes peuvent rétrécir : un long tableau défile dans son cadre au lieu d'élargir la page */
+.account-layout > * {
+    min-width: 0;
+}
+
 .account-nav ul {
     display: flex;
     flex-wrap: wrap;
@@ -1107,11 +1425,21 @@ textarea.field__input {
     list-style: none;
 }
 
-/* Fiche crèmerie : carte, photos, puis avis */
-.shop-page {
+/* Fiche crèmerie : carte et photos (menu à droite en bureau), puis avis */
+.shop-page,
+.shop-page__top,
+.shop-page__main {
     display: grid;
     gap: var(--space-5);
+}
+
+.shop-page {
     margin-bottom: var(--space-6);
+}
+
+/* le menu garde sa hauteur, sans s'étirer jusqu'au bas des photos */
+.shop-page__top {
+    align-items: start;
 }
 
 /* Avis : liste des avis et encadré « Donner mon avis » (empilés en mobile) */
@@ -1125,7 +1453,247 @@ textarea.field__input {
     height: 100%;
 }
 
-/* Encadré « Donner mon avis » (formulaire au sprint 3) */
+/* l'état vide occupe toute la hauteur de sa colonne */
+.reviews__list {
+    display: grid;
+}
+
+/* Menu de la fiche : produits et prix */
+.menu-board {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-6) var(--space-4) var(--space-4);
+    border: 3px solid var(--color-surface);
+    border-radius: var(--radius-l);
+    background-color: var(--color-card-mint);
+    box-shadow: 0 6px 0 var(--color-accent);
+}
+
+/* même bande rayée que les cartes, à la couleur menthe */
+.menu-board::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background-image: repeating-linear-gradient(
+        -45deg,
+        var(--color-accent) 0 8px,
+        transparent 8px 16px
+    );
+}
+
+.menu-board__title {
+    margin: 0 0 var(--space-3);
+}
+
+.menu-list {
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* nom … prix, reliés par une ligne pointillée */
+.menu-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+}
+
+.menu-item__name {
+    font-family: var(--font-title);
+    font-weight: 400;
+}
+
+.menu-item::after {
+    content: "";
+    flex: 1;
+    order: 1;
+    border-bottom: 2px dotted var(--color-border-input);
+    transform: translateY(-4px);
+}
+
+.menu-item__price {
+    order: 2;
+    font-family: var(--font-title);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.menu-board__note {
+    margin: var(--space-3) 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+/* Commande à partir du menu (client connecté) */
+.menu-item__quantity {
+    order: 3;
+    width: 4.5rem;
+    min-height: 44px;
+    padding: var(--space-1) var(--space-2);
+    border: 2px solid var(--color-border-input);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    text-align: center;
+}
+
+.menu-item__quantity:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.menu-item__quantity[aria-invalid] {
+    border-color: var(--color-error);
+}
+
+/* produit choisi : quantité plus de 0 */
+.menu-item--selected .menu-item__name {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--color-primary);
+    text-underline-offset: 4px;
+}
+
+.menu-order__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 2px dashed var(--color-border-input);
+}
+
+.menu-order__total {
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+}
+
+.menu-order [data-erreur-commande] {
+    margin-top: var(--space-2);
+}
+
+/* Crèmeries d'une commande (Mes commandes) */
+.order-card__shops {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+/* Note moyenne sous le titre « Avis des clients » */
+.reviews__summary {
+    margin-bottom: var(--space-3);
+}
+
+.reviews__summary .rating {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-card-lemon);
+}
+
+/* Liste des avis */
+.review-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.review {
+    padding: var(--space-4);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+}
+
+.review__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.review__author {
+    margin: 0;
+    font: 400 1rem/1.5rem var(--font-title);
+}
+
+.review__date {
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.review__comment {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Choix de la note : 5 étoiles cliquables (boutons radio) */
+.rating-input {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.rating-input__stars {
+    display: flex;
+    flex-direction: row-reverse; /* HTML de 5 à 1, affiché de 1 à 5 */
+    justify-content: flex-end;   /* avec row-reverse : étoiles alignées à gauche */
+    gap: var(--space-1);
+    width: max-content;
+}
+
+.rating-input__stars label {
+    color: var(--color-border-input);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+/* les étoiles jusqu'à la note choisie (ou survolée) se colorent */
+.rating-input__stars input:checked ~ label,
+.rating-input__stars label:hover,
+.rating-input__stars label:hover ~ label {
+    color: #E08700;
+}
+
+.rating-input__stars label:hover {
+    transform: scale(1.15);
+}
+
+.rating-input__stars input:focus-visible + label {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-s);
+}
+
+.review-form {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    width: 100%;
+}
+
+.review-form .field {
+    width: 100%;
+}
+
+/* Encadré « Donner mon avis » */
 .review-box {
     display: grid;
     gap: var(--space-3);
@@ -1266,6 +1834,21 @@ textarea.field__input {
     .gallery__empty {
         grid-column: auto;
         height: 260px;
+    }
+
+    /* Gestion des comptes : filtres sur une ligne */
+    .users-filters {
+        grid-template-columns: 2fr 1fr auto;
+    }
+
+    .users-table__actions {
+        flex-wrap: nowrap;
+    }
+
+    /* Fiche : carte et photos à gauche (7 colonnes), menu à droite (5 colonnes),
+       comme la liste des avis et « Donner mon avis » plus bas */
+    .shop-page__top {
+        grid-template-columns: 7fr 5fr;
     }
 
     /* Fiche : liste des avis (7 colonnes) et « Donner mon avis » (5 colonnes) sur la même ligne */

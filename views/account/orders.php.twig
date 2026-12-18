@@ -1,0 +1,33 @@
+{#
+    Mes commandes : commandes du client connecté,
+    de la plus récente à la plus ancienne (date, numéro, statut, total calculé).
+#}
+{% extends 'layout.php.twig' %}
+
+{% block titre %}Mes commandes{% endblock %}
+
+{% block contenu %}
+    <h1>Mes commandes</h1>
+
+    <div class="account-layout">
+        {% include 'account/_menu.php.twig' %}
+
+        <section aria-labelledby="titre-commandes">
+            <h2 id="titre-commandes" class="visually-hidden">Liste de mes commandes</h2>
+
+            {% if commandes is empty %}
+                <div class="empty-state">
+                    <span class="empty-state__icon" aria-hidden="true">🧾</span>
+                    <p><strong>Vous n'avez pas encore de commande.</strong></p>
+                    <a class="btn btn--primary" href="{{ base }}/">Découvrir les crèmeries</a>
+                </div>
+            {% else %}
+                <ul class="order-list">
+                    {% for commande in commandes %}
+                        <li>{% include 'partials/carte-commande.php.twig' %}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

@@ -92,7 +92,7 @@ class ProductController extends Controller
         $modele = new Product();
 
         if ($modele->estCommande($id)) {
-            // avertissement seulement quand on essaie : le produit fait partie de l'historique des clients
+            // Seulement quand on essaie : le produit fait partie de l'historique des clients.
             Session::ajouterMessage('avertissement', 'Le produit « ' . $produit['name'] . ' » a déjà été commandé : il ne peut pas être supprimé, car il fait partie de l\'historique des clients.');
         } else {
             $modele->delete($id);

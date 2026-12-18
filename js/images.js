@@ -1,13 +1,14 @@
 /**
- * Images dynamiques du formulaire de crèmerie
+ * Photos dynamiques du formulaire de crèmerie (<input type="file">)
  *
- * - Un seul champ d'image au départ.
- * - Bouton « Ajouter une image » jusqu'au maximum 3.
- * - Chaque champ supplémentaire peut être retiré.
- * - Aperçu quand l'adresse est valide; message d'erreur si l'image ne se charge pas.
+ * - Un seul champ de photo au départ.
+ * - Bouton Ajouter une photo jusqu'au maximum de 3.
+ * - Chaque champ supplémentaire peut être retiré (au moins un champ reste).
+ * - Aperçu dès qu'un fichier est choisi; message si le fichier n'est pas une image
+ *   JPG ou PNG, s'il dépasse 2 Mo ou s'il ne peut pas être lu.
+ * - En modification, un champ montre sa photo actuelle; choisir un fichier la remplace.
  *
- * Sans JavaScript, les 3 champs restent affichés et le serveur ignore les champs vides.
- * Le serveur valide de nouveau toutes les adresses.
+ * Sans JavaScript, les 3 champs restent affichés.
  */
 (function () {
     const groupe = document.querySelector("fieldset[data-images]");
@@ -17,8 +18,9 @@
     }
 
     const maximum = Number(groupe.dataset.images) || 3;
+    const tailleMax = Number(groupe.dataset.tailleMax) || 2 * 1024 * 1024;
+    const types = (groupe.dataset.types || "").split(",");
     const liste = groupe.querySelector(".image-fields");
-    const MESSAGE_CHARGEMENT = "Impossible de charger cette image. Vérifiez l'adresse.";
 
     /* ------------------------------------------------------------
        Ajout et retrait des champs
@@ -27,14 +29,18 @@
     const boutonAjouter = document.createElement("button");
     boutonAjouter.type = "button";
     boutonAjouter.className = "btn btn--secondary";
-    boutonAjouter.textContent = "+ Ajouter une image";
+    boutonAjouter.textContent = "+ Ajouter une photo";
     liste.after(boutonAjouter);
 
-    /**
-     * Champs d'image présents dans la page.
-     */
     function blocs() {
         return liste.querySelectorAll(".image-field");
+    }
+
+    /**
+     * Photo déjà enregistrée dans ce champ.
+     */
+    function photoActuelle(bloc) {
+        return bloc.querySelector('input[name="images_actuelles[]"]').value;
     }
 
     /**
@@ -44,13 +50,15 @@
     function actualiser() {
         blocs().forEach(function (bloc, index) {
             const numero = index + 1;
-            const champ = bloc.querySelector("input");
+            const champ = bloc.querySelector("input[type=file]");
             const etiquette = bloc.querySelector("label");
 
             champ.id = "image_" + numero;
             etiquette.htmlFor = champ.id;
-            etiquette.textContent = "Adresse de l'image " + numero;
-            champ.required = index === 0;
+            etiquette.textContent = (photoActuelle(bloc) ? "Remplacer la photo " : "Photo ") + numero;
+
+            // Le premier champ est obligatoire.
+            champ.required = index === 0 && photoActuelle(bloc) === "";
 
             let retirer = bloc.querySelector("[data-retirer]");
 
@@ -59,12 +67,12 @@
                 retirer.type = "button";
                 retirer.className = "btn btn--danger";
                 retirer.dataset.retirer = "";
-                retirer.textContent = "Retirer ce champ";
+                retirer.textContent = "Retirer cette photo";
                 bloc.querySelector(".field").append(retirer);
             }
 
             if (retirer) {
-                retirer.setAttribute("aria-label", "Retirer l'image " + numero);
+                retirer.setAttribute("aria-label", "Retirer la photo " + numero);
             }
         });
 
@@ -80,13 +88,13 @@
         }
 
         const nouveau = blocs()[0].cloneNode(true);
-        const champ = nouveau.querySelector("input");
+        const champ = nouveau.querySelector("input[type=file]");
 
         champ.value = "";
         champ.removeAttribute("aria-invalid");
         champ.removeAttribute("aria-describedby");
         delete champ.dataset.erreurImage;
-        nouveau.classList.remove("field--invalid");
+        nouveau.querySelector('input[name="images_actuelles[]"]').value = "";
         nouveau.querySelectorAll(".field__error, [data-retirer]").forEach(function (element) {
             element.remove();
         });
@@ -100,7 +108,7 @@
 
     boutonAjouter.addEventListener("click", ajouterChamp);
 
-    // Retirer un champ.
+    // Retirer un champ   
     liste.addEventListener("click", function (evenement) {
         const bouton = evenement.target.closest("[data-retirer]");
 
@@ -110,13 +118,11 @@
 
         bouton.closest(".image-field").remove();
         actualiser();
-
-        // Le focus va au bouton Ajouter
         boutonAjouter.focus();
     });
 
     /* ------------------------------------------------------------
-       Aperçu et vérification du chargement
+       Aperçu et vérification du fichier
        ------------------------------------------------------------ */
 
     /**
@@ -127,50 +133,86 @@
     }
 
     /**
-     * Affiche l'aperçu de l'image, ou un message si elle ne se charge pas.
+     * Message d'erreur du fichier choisi..
+     */
+    function erreurFichier(fichier) {
+        if (!types.includes(fichier.type)) {
+            return "Choisissez une image JPG, PNG ou WebP.";
+        }
+        if (fichier.size > tailleMax) {
+            return "Cette image est trop lourde (" + Math.round(tailleMax / 1048576) + " Mo au plus).";
+        }
+        return "";
+    }
+
+    /**
+     * Affiche l'aperçu du fichier choisi, ou remet la photo actuelle si le choix est annulé.
      */
     function apercu(champ) {
-        const zone = champ.closest(".image-field").querySelector(".image-field__preview");
-        const adresse = champ.value.trim();
+        const bloc = champ.closest(".image-field");
+        const zone = bloc.querySelector(".image-field__preview");
+        const numero = champ.id.replace("image_", "");
+        const fichier = champ.files[0];
 
         delete champ.dataset.erreurImage;
-        zone.replaceChildren();
 
-        // Adresse vide ou mal formée : pas d'aperçu (validation.js affiche le message)
-        if (adresse === "" || !champ.validity.valid) {
+        // Aucun fichier : la photo actuelle est gardée
+        if (!fichier) {
+            const actuelle = zone.dataset.actuelle;
+            zone.replaceChildren();
+            if (actuelle) {
+                const image = new Image();
+                image.src = actuelle;
+                image.alt = "Photo " + numero + " actuelle";
+                zone.append(image);
+            }
+            revalider(champ);
+            return;
+        }
+
+        const message = erreurFichier(fichier);
+        if (message) {
+            champ.dataset.erreurImage = message;
+            zone.replaceChildren();
+            revalider(champ);
             return;
         }
 
         const image = new Image();
-        image.alt = "Aperçu de l'image " + champ.id.replace("image_", "");
+        image.alt = "Aperçu de la photo " + numero;
 
         image.addEventListener("load", function () {
-            if (champ.value.trim() === adresse) {
-                zone.replaceChildren(image);
-                revalider(champ);
-            }
+            zone.replaceChildren(image);
+            revalider(champ);
         });
 
         image.addEventListener("error", function () {
-            if (champ.value.trim() === adresse) {
-                champ.dataset.erreurImage = MESSAGE_CHARGEMENT;
-                revalider(champ);
-            }
+            champ.dataset.erreurImage = "Ce fichier ne peut pas être lu comme une image.";
+            zone.replaceChildren();
+            revalider(champ);
         });
 
-        image.src = adresse;
+        // Adresse temporaire du fichier, seulement pour l'aperçu
+        image.src = URL.createObjectURL(fichier);
     }
 
-    // Aperçu quand on quitte le champ ou qu'on colle une adresse
     liste.addEventListener("change", function (evenement) {
-        if (evenement.target.matches("input[type=url]")) {
+        if (evenement.target.matches("input[type=file]")) {
             apercu(evenement.target);
         }
     });
 
     /* ------------------------------------------------------------
-       Départ : un seul champ
+       Départ : un seul champ 
        ------------------------------------------------------------ */
+
+    // Garde l'adresse des photos actuelles pour les réafficher si un choix est annulé
+    blocs().forEach(function (bloc) {
+        const image = bloc.querySelector(".image-field__preview img");
+        if (image) {
+            bloc.querySelector(".image-field__preview").dataset.actuelle = image.src;
+        }
+    });
 
     liste.querySelectorAll(".image-field[data-vide]").forEach(function (bloc) {
         bloc.remove();
